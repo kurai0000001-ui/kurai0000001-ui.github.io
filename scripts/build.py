@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""產生網站 HTML 與 sitemap。用法：python3 scripts/build.py（在 repo 根目錄執行）。
+新增工具：在 PAGES 加一筆，正文放在 scripts/pages/<slug>.html。"""
+import json, os, datetime
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = "https://kurai0000001-ui.github.io"
+SITE = "台灣小算盤"
+TODAY = datetime.date.today().isoformat()
+# AdSense：申請通過後把 ca-pub-XXXX 填進來即可，所有頁面自動帶入
+ADSENSE_CLIENT = ""
+
+PAGES = [
+  dict(slug="", title=f"{SITE}｜薪資、勞健保、民國年換算等免費線上工具",
+       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保自付額試算、民國西元年換算、生肖查詢。打開就能用，不用註冊。",
+       body="home", schema="site"),
+  dict(slug="salary/", title="2027 實領薪資試算｜勞保、健保、勞退自提一次算（116年最新）",
+       desc="輸入月薪，立即算出 2027（116年）勞保、就保、健保自付額與勞退自提後的實領薪資，並附雇主負擔成本。依最新投保級距與費率計算。",
+       body="salary", schema="app", js="/assets/salary.js", name="實領薪資試算"),
+  dict(slug="year/", title="民國西元年換算｜民國年、西元年、生肖、年齡對照",
+       desc="民國年與西元年互相換算，同時顯示天干地支、生肖與今年實歲。也有民國西元對照表，免費線上使用。",
+       body="year", schema="app", js="/assets/year.js", name="民國西元年換算"),
+  dict(slug="about/", title=f"關於{SITE}", desc=f"{SITE}提供免費、免註冊的繁體中文實用計算工具。", body="about"),
+  dict(slug="privacy/", title=f"隱私權政策｜{SITE}", desc=f"{SITE}隱私權政策，說明 Cookie 與廣告使用方式。", body="privacy"),
+]
+
+def ad():
+    return '<div class="ad-slot" aria-hidden="true"><!-- 廣告版位 --></div>'
+
+def head(p):
+    url = BASE + "/" + p["slug"]
+    ld = []
+    if p.get("schema") == "site":
+        ld.append({"@context":"https://schema.org","@type":"WebSite","name":SITE,"url":BASE+"/","inLanguage":"zh-TW"})
+    if p.get("schema") == "app":
+        ld.append({"@context":"https://schema.org","@type":"WebApplication","name":p["name"],"url":url,
+                   "applicationCategory":"FinanceApplication" if "salary" in p["slug"] else "UtilitiesApplication",
+                   "operatingSystem":"All","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}})
+        ld.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+            {"@type":"ListItem","position":1,"name":SITE,"item":BASE+"/"},
+            {"@type":"ListItem","position":2,"name":p["name"],"item":url}]})
+    ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
+           if ADSENSE_CLIENT else "")
+    lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{p['title']}</title>
+<meta name="description" content="{p['desc']}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="{SITE}">
+<meta property="og:title" content="{p['title']}">
+<meta property="og:description" content="{p['desc']}">
+<meta property="og:url" content="{url}">
+<link rel="stylesheet" href="/assets/style.css">
+{ads}{lds}</head>
+<body>
+<header class="site"><div class="wrap"><a class="logo" href="/">🧮 {SITE}</a>
+<nav><a href="/salary/">薪資試算</a><a href="/year/">民國年換算</a></nav></div></header>
+<main><div class="wrap">
+"""
+
+FOOT = f"""</div></main>
+<footer><div class="wrap"><a href="/about/">關於</a><a href="/privacy/">隱私權政策</a>
+<p>© {datetime.date.today().year} {SITE}。計算結果僅供參考，實際金額以政府機關公告及公司計算為準。</p></div></footer>
+"""
+
+def build():
+    for p in PAGES:
+        with open(os.path.join(ROOT, "scripts", "pages", p["body"] + ".html"), encoding="utf-8") as f:
+            body = f.read().replace("{{AD}}", ad())
+        js = f'<script src="{p["js"]}"></script>\n' if p.get("js") else ""
+        out = head(p) + body + FOOT + js + "</body>\n</html>\n"
+        d = os.path.join(ROOT, p["slug"])
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(out)
+    urls = "".join(f"<url><loc>{BASE}/{p['slug']}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in PAGES)
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+
+if __name__ == "__main__":
+    build()
+    print("built", len(PAGES), "pages")

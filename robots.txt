@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kurai0000001-ui.github.io/sitemap.xml
