@@ -1,0 +1,32 @@
+<h1>資遣費試算（勞退新制）</h1>
+<p class="muted">輸入到職日、離職日與平均月薪，依勞工退休金條例第 12 條算出資遣費，並附預告期間與預告工資。</p>
+<div class="card">
+<div class="grid">
+<div><label for="start">到職日</label><input id="start" type="date" value="2022-03-01"></div>
+<div><label for="end">離職日（最後工作日）</label><input id="end" type="date"></div>
+</div>
+<label for="avg">離職前 6 個月平均月薪（元）</label>
+<input id="avg" type="number" inputmode="numeric" min="0" value="40000">
+<label for="notice">雇主有沒有依法預告？</label>
+<select id="notice"><option value="1">有預告</option><option value="0">沒有預告（要另付預告工資）</option></select>
+</div>
+<div id="out" class="card" aria-live="polite"></div>
+{{AD}}
+<h2>資遣費怎麼算？</h2>
+<ul>
+<li><b>勞退新制</b>（2005 年 7 月 1 日以後的年資）：每滿 1 年給 <b>0.5 個月</b>平均工資，未滿 1 年依比例計算，最多 <b>6 個月</b>。</li>
+<li><b>平均工資</b>：離職前 6 個月內工資總額 ÷ 那段期間總日數 × 30，包含經常性津貼與加班費。</li>
+<li>年資計算：滿 1 年的部分 ＋ 剩餘月數 ÷ 12 ＋ 剩餘日數 ÷ 365。</li>
+</ul>
+<h2>預告期間</h2>
+<table>
+<tr><th>年資</th><th>預告期間</th></tr>
+<tr><td>滿 3 個月、未滿 1 年</td><td>10 天</td></tr>
+<tr><td>滿 1 年、未滿 3 年</td><td>20 天</td></tr>
+<tr><td>滿 3 年以上</td><td>30 天</td></tr>
+</table>
+<p>雇主沒有預告就資遣，要發給預告期間的工資。預告期間內，勞工每週可請 2 天有薪的謀職假。</p>
+<h2>常見問題</h2>
+<p><b>2005 年 7 月以前的年資怎麼算？</b>選擇保留舊制年資的部分，每滿 1 年給 1 個月平均工資，本工具未計入，請另外加上。</p>
+<p><b>自己離職有資遣費嗎？</b>一般自請離職沒有。但如果是雇主違法（例如積欠工資、未依法投保）而依勞基法第 14 條終止契約，也可以請求資遣費。</p>
+<p class="muted">本工具結果僅供參考，實際以勞動部規定為準。最後更新：2026 年 12 月 17 日。</p>

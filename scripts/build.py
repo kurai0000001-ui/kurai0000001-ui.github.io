@@ -11,7 +11,7 @@ ADSENSE_CLIENT = ""
 
 PAGES = [
   dict(slug="", title=f"{SITE}｜薪資、勞健保、民國年換算等免費線上工具",
-       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保自付額試算、民國西元年換算、生肖查詢。打開就能用，不用註冊。",
+       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保試算、加班費、資遣費、民國西元年換算、生肖查詢。打開就能用，不用註冊。",
        body="home", schema="site"),
   dict(slug="salary/", title="2027 實領薪資試算｜勞保、健保、勞退自提一次算（116年最新）",
        desc="輸入月薪，立即算出 2027（116年）勞保、就保、健保自付額與勞退自提後的實領薪資，並附雇主負擔成本。依最新投保級距與費率計算。",
@@ -19,6 +19,12 @@ PAGES = [
   dict(slug="year/", title="民國西元年換算｜民國年、西元年、生肖、年齡對照",
        desc="民國年與西元年互相換算，同時顯示天干地支、生肖與今年實歲。也有民國西元對照表，免費線上使用。",
        body="year", schema="app", js="/assets/year.js", name="民國西元年換算"),
+  dict(slug="overtime/", title="加班費試算｜平日、休息日、國定假日加班費怎麼算（勞基法）",
+       desc="輸入月薪或時薪與加班時數，依勞基法算出平日延長工時、休息日、國定假日及特休出勤的加班費，附倍數對照表。",
+       body="overtime", schema="app", js="/assets/overtime.js", name="加班費試算"),
+  dict(slug="severance/", title="資遣費試算｜勞退新制資遣費、預告工資計算",
+       desc="輸入到職日、離職日與平均月薪，依勞工退休金條例算出資遣費（每年 0.5 個月、上限 6 個月）與預告期間工資。",
+       body="severance", schema="app", js="/assets/severance.js", name="資遣費試算"),
   dict(slug="about/", title=f"關於{SITE}", desc=f"{SITE}提供免費、免註冊的繁體中文實用計算工具。", body="about"),
   dict(slug="privacy/", title=f"隱私權政策｜{SITE}", desc=f"{SITE}隱私權政策，說明 Cookie 與廣告使用方式。", body="privacy"),
 ]
@@ -33,7 +39,7 @@ def head(p):
         ld.append({"@context":"https://schema.org","@type":"WebSite","name":SITE,"url":BASE+"/","inLanguage":"zh-TW"})
     if p.get("schema") == "app":
         ld.append({"@context":"https://schema.org","@type":"WebApplication","name":p["name"],"url":url,
-                   "applicationCategory":"FinanceApplication" if "salary" in p["slug"] else "UtilitiesApplication",
+                   "applicationCategory":"FinanceApplication" if p["slug"] in ("salary/","overtime/","severance/") else "UtilitiesApplication",
                    "operatingSystem":"All","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}})
         ld.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"name":SITE,"item":BASE+"/"},
@@ -59,7 +65,7 @@ def head(p):
 {ads}{lds}</head>
 <body>
 <header class="site"><div class="wrap"><a class="logo" href="/">🧮 {SITE}</a>
-<nav><a href="/salary/">薪資試算</a><a href="/year/">民國年換算</a></nav></div></header>
+<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/year/">民國年</a></nav></div></header>
 <main><div class="wrap">
 """
 
