@@ -1,0 +1,26 @@
+<h1>坪數換算（坪、平方公尺、平方英尺）</h1>
+<p class="muted">輸入任一個單位，其他單位自動換算。買房、租屋、裝潢估價都用得到。</p>
+<div class="card"><div class="grid">
+<div><label for="ping">坪</label><input id="ping" type="number" inputmode="decimal" min="0" step="any" value="30"></div>
+<div><label for="m2">平方公尺（㎡）</label><input id="m2" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="ft2">平方英尺（ft²）</label><input id="ft2" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="jo">日本疊（畳，以 1.62 ㎡ 計）</label><input id="jo" type="number" inputmode="decimal" min="0" step="any"></div>
+</div></div>
+<div class="card"><h2 style="margin-top:0">長方形面積計算</h2>
+<div class="grid">
+<div><label for="w">長（公尺）</label><input id="w" type="number" inputmode="decimal" min="0" step="any" value="5"></div>
+<div><label for="h">寬（公尺）</label><input id="h" type="number" inputmode="decimal" min="0" step="any" value="4"></div>
+</div><p id="rectOut" class="big" aria-live="polite"></p></div>
+{{AD}}
+<h2>換算公式</h2>
+<ul>
+<li><b>1 坪 ＝ 3.30579 平方公尺</b>（400/121 ㎡）</li>
+<li><b>1 平方公尺 ＝ 0.3025 坪</b></li>
+<li>1 坪 ≈ 35.583 平方英尺；1 平方英尺 ≈ 0.0281 坪</li>
+<li>快速心算：平方公尺 × 0.3 ≈ 坪數。</li>
+</ul>
+<h2>常用坪數對照表</h2>
+<table id="pingTable"><thead><tr><th>坪</th><th>平方公尺</th></tr></thead><tbody></tbody></table>
+<h2>常見問題</h2>
+<p><b>權狀坪數和實際坪數一樣嗎？</b>不一樣。權狀坪數包含主建物、附屬建物（陽台等）與公共設施，實際能使用的室內坪數通常會比較少。</p>
+<p><b>一間套房大概幾坪？</b>台灣常見套房室內約 6～10 坪，一房一廳約 12～18 坪，三房約 25～35 坪（權狀）。</p>

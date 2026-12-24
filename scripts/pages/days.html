@@ -1,0 +1,26 @@
+<h1>日期天數計算（相差幾天、加減天數、倒數計時）</h1>
+<p class="muted">算兩個日期相差幾天、幾週、幾個月，或從某天往前、往後推算日期。</p>
+<div class="card"><h2 style="margin-top:0">兩個日期相差幾天</h2>
+<div class="grid">
+<div><label for="d1">開始日期</label><input id="d1" type="date"></div>
+<div><label for="d2">結束日期</label><input id="d2" type="date"></div>
+</div>
+<label><input id="incl" type="checkbox" style="width:auto"> 包含開始當天（算頭也算尾）</label>
+<div id="diffOut" aria-live="polite"></div></div>
+<div class="card"><h2 style="margin-top:0">日期加減天數</h2>
+<div class="grid">
+<div><label for="base">起始日期</label><input id="base" type="date"></div>
+<div><label for="add">加幾天（往前填負數）</label><input id="add" type="number" inputmode="numeric" value="100"></div>
+</div>
+<div id="addOut" aria-live="polite"></div></div>
+{{AD}}
+<h2>常見用途</h2>
+<ul>
+<li>交往、結婚紀念日：算在一起第幾天、100 天是哪一天。</li>
+<li>懷孕週數、寶寶出生第幾天。</li>
+<li>合約、租約到期日，退換貨 7 天鑑賞期。</li>
+<li>考試、出國、活動倒數。</li>
+</ul>
+<h2>常見問題</h2>
+<p><b>「包含開始當天」是什麼意思？</b>例如 1 月 1 日到 1 月 3 日，一般相差 2 天；若連開始當天一起算（像住院天數、活動天數），就是 3 天。</p>
+<p><b>7 天鑑賞期怎麼算？</b>依消費者保護法，從收到商品的隔天開始算 7 天，例如 3 月 1 日收到，3 月 8 日是最後一天。</p>

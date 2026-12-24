@@ -11,7 +11,7 @@ ADSENSE_CLIENT = "ca-pub-4142752279365114"
 
 PAGES = [
   dict(slug="", title=f"{SITE}｜薪資、勞健保、民國年換算等免費線上工具",
-       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保試算、加班費、資遣費、所得稅、房貸試算、民國西元年換算、生肖查詢。打開就能用，不用註冊。",
+       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保試算、加班費、資遣費、所得稅、房貸試算、民國西元年換算、坪數換算、日期天數計算、生肖查詢。打開就能用，不用註冊。",
        body="home", schema="site"),
   dict(slug="salary/", title="2027 實領薪資試算｜勞保、健保、勞退自提一次算（116年最新）",
        desc="輸入月薪，立即算出 2027（116年）勞保、就保、健保自付額與勞退自提後的實領薪資，並附雇主負擔成本。依最新投保級距與費率計算。",
@@ -31,6 +31,12 @@ PAGES = [
   dict(slug="mortgage/", title="房貸試算｜每月月付金、總利息、寬限期計算",
        desc="輸入貸款金額、利率、年限，算出房貸每月月付金與總利息，支援寬限期與本息平均、本金平均攤還比較，附每年還款明細。",
        body="mortgage", schema="app", js="/assets/mortgage.js", name="房貸試算"),
+  dict(slug="ping/", title="坪數換算｜坪、平方公尺、平方英尺互換，附對照表",
+       desc="坪數與平方公尺、平方英尺即時互換，1 坪等於 3.3058 平方公尺。附長方形面積計算與常用坪數對照表，買房租屋必備。",
+       body="ping", schema="app", js="/assets/ping.js", name="坪數換算"),
+  dict(slug="days/", title="日期天數計算｜兩個日期相差幾天、日期加減、倒數計時",
+       desc="計算兩個日期相差幾天、幾週、幾個月，或從某天加減天數推算日期與星期幾。紀念日、合約到期、倒數都好用。",
+       body="days", schema="app", js="/assets/days.js", name="日期天數計算"),
   dict(slug="about/", title=f"關於{SITE}", desc=f"{SITE}提供免費、免註冊的繁體中文實用計算工具。", body="about"),
   dict(slug="privacy/", title=f"隱私權政策｜{SITE}", desc=f"{SITE}隱私權政策，說明 Cookie 與廣告使用方式。", body="privacy"),
 ]
@@ -71,7 +77,7 @@ def head(p):
 {ads}{lds}</head>
 <body>
 <header class="site"><div class="wrap"><a class="logo" href="/">🧮 {SITE}</a>
-<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/tax/">所得稅</a><a href="/mortgage/">房貸</a><a href="/year/">民國年</a></nav></div></header>
+<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/tax/">所得稅</a><a href="/mortgage/">房貸</a><a href="/year/">民國年</a><a href="/ping/">坪數</a><a href="/days/">日期</a></nav></div></header>
 <main><div class="wrap">
 """
 
