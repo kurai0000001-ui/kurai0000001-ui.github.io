@@ -35,7 +35,7 @@
       '<tr><th>合計扣除</th><td></td><td class="num"><b>'+fmt(lab+emp+hea+pen)+'</b></td></tr></table>'+
       '<p><b>雇主每月負擔</b>：勞保 '+fmt(eLab)+'、就保 '+fmt(eEmp)+'、健保 '+fmt(eHea)+'、勞退 6% '+fmt(ePen)+
       '，公司總成本約 <b>NT$ '+fmt(cost)+'</b>（未含職災保險、工資墊償基金）。</p>'+
-      (y==='2027'?'<p class="muted"><small>2027 年健保級距與費率為預估值，以健保署公告為準。</small></p>':'')+
+      (y==='2027'?'<p class="muted"><small>2027 年健保級距依衛福部草案，以正式公告為準。</small></p>':'')+
       (w<Number(d.labor[0])?'<p class="muted"><small>月薪低於基本工資，勞健保以最低級距 '+fmt(d.labor[0])+' 元計算（部分工時者另有規定）。</small></p>':'');
   }
   ['year','wage','dep','vol'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});

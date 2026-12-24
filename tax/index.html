@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 報稅所得稅試算｜115 年度綜合所得稅、免稅額、級距一次算</title>
+<meta name="description" content="輸入年薪與家庭狀況，算出 2027 年 5 月報稅（115 年度）應繳所得稅、退稅或補稅，自動比較夫妻合併與薪資分開計稅。">
+<link rel="canonical" href="https://kurai0000001-ui.github.io/tax/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="台灣小算盤">
+<meta property="og:title" content="2027 報稅所得稅試算｜115 年度綜合所得稅、免稅額、級距一次算">
+<meta property="og:description" content="輸入年薪與家庭狀況，算出 2027 年 5 月報稅（115 年度）應繳所得稅、退稅或補稅，自動比較夫妻合併與薪資分開計稅。">
+<meta property="og:url" content="https://kurai0000001-ui.github.io/tax/">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "所得稅試算", "url": "https://kurai0000001-ui.github.io/tax/", "applicationCategory": "FinanceApplication", "operatingSystem": "All", "inLanguage": "zh-TW", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "台灣小算盤", "item": "https://kurai0000001-ui.github.io/"}, {"@type": "ListItem", "position": 2, "name": "所得稅試算", "item": "https://kurai0000001-ui.github.io/tax/"}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="logo" href="/">🧮 台灣小算盤</a>
+<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/tax/">所得稅</a><a href="/mortgage/">房貸</a><a href="/year/">民國年</a></nav></div></header>
+<main><div class="wrap">
+<h1>2027 報稅所得稅試算（115 年度綜合所得稅）</h1>
+<p class="muted">輸入一整年的薪資（含年終獎金），算出 2027 年 5 月報稅要繳多少所得稅。有配偶會自動比較「合併計稅」與「薪資分開計稅」，取較省的方式。</p>
+<div class="card">
+<label for="self">本人全年薪資所得（元，含年終、加班費）</label>
+<input id="self" type="number" inputmode="numeric" min="0" value="600000">
+<label for="married">婚姻狀況</label>
+<select id="married"><option value="0">單身</option><option value="1">有配偶（合併申報）</option></select>
+<div id="spouseBox" hidden><label for="spouse">配偶全年薪資所得（元）</label><input id="spouse" type="number" inputmode="numeric" min="0" value="0"></div>
+<div class="grid">
+<div><label for="dep">扶養親屬（未滿 70 歲）</label><input id="dep" type="number" inputmode="numeric" min="0" max="20" value="0"></div>
+<div><label for="dep70">扶養親屬（70 歲以上）</label><input id="dep70" type="number" inputmode="numeric" min="0" max="20" value="0"></div>
+</div>
+<label for="other">其他所得（利息、股利、租金等，元）</label>
+<input id="other" type="number" inputmode="numeric" min="0" value="0">
+<label for="withheld">已被扣繳的稅款（元，可看扣繳憑單）</label>
+<input id="withheld" type="number" inputmode="numeric" min="0" value="0">
+</div>
+<div id="out" class="card" aria-live="polite"></div>
+<div class="ad-slot" aria-hidden="true"><!-- 廣告版位 --></div>
+<h2>115 年度（2027 年申報）免稅額與扣除額</h2>
+<table>
+<tr><th>項目</th><th>金額</th></tr>
+<tr><td>免稅額</td><td>每人 101,000 元（70 歲以上 151,500 元）</td></tr>
+<tr><td>標準扣除額</td><td>單身 136,000 元／有配偶 272,000 元</td></tr>
+<tr><td>薪資所得特別扣除額</td><td>每人最多 227,000 元</td></tr>
+<tr><td>基本生活費</td><td>每人 220,000 元</td></tr>
+</table>
+<h2>課稅級距</h2>
+<table>
+<tr><th>綜合所得淨額</th><th>稅率</th><th>累進差額</th></tr>
+<tr><td>0～610,000</td><td>5%</td><td>0</td></tr>
+<tr><td>610,001～1,380,000</td><td>12%</td><td>42,700</td></tr>
+<tr><td>1,380,001～2,770,000</td><td>20%</td><td>153,100</td></tr>
+<tr><td>2,770,001～5,190,000</td><td>30%</td><td>430,100</td></tr>
+<tr><td>5,190,001 以上</td><td>40%</td><td>949,100</td></tr>
+</table>
+<p>應納稅額 ＝ 綜合所得淨額 × 稅率 − 累進差額。</p>
+<h2>計算方式</h2>
+<ol>
+<li>綜合所得總額 − 免稅額 − 標準扣除額 − 薪資所得特別扣除額 − 基本生活費差額 ＝ 綜合所得淨額。</li>
+<li><b>基本生活費差額</b>：基本生活費 × 申報戶人數，減掉免稅額、標準扣除額等合計後，若還有剩，可以再扣除。家裡人口多的申報戶常常因此少繳稅。</li>
+<li>有配偶時，可選擇把其中一人的薪資分開計稅，本工具會自動比較三種方式取最低。</li>
+</ol>
+<h2>常見問題</h2>
+<p><b>年薪多少以下免繳稅？</b>單身、只有薪資所得、用標準扣除額的話，115 年度年薪 464,000 元以下（101,000＋136,000＋227,000）不用繳稅。</p>
+<p><b>這個試算沒有包含什麼？</b>列舉扣除額（保險費、醫藥費、房貸利息等）、儲蓄投資、幼兒學前、長照、身心障礙等特別扣除額、股利分開計稅與最低稅負制都沒有計入，若你有這些項目，實際稅額通常會更低。</p>
+<p class="muted">資料來源：財政部 2025 年 11 月 27 日公告之 115 年度免稅額、扣除額及課稅級距。結果僅供參考，以財政部報稅系統為準。最後更新：2026 年 12 月 24 日。</p>
+</div></main>
+<footer><div class="wrap"><a href="/about/">關於</a><a href="/privacy/">隱私權政策</a>
+<p>© 2026 台灣小算盤。計算結果僅供參考，實際金額以政府機關公告及公司計算為準。</p></div></footer>
+<script src="/assets/tax.js"></script>
+</body>
+</html>

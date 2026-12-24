@@ -11,7 +11,7 @@ ADSENSE_CLIENT = ""
 
 PAGES = [
   dict(slug="", title=f"{SITE}｜薪資、勞健保、民國年換算等免費線上工具",
-       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保試算、加班費、資遣費、民國西元年換算、生肖查詢。打開就能用，不用註冊。",
+       desc="免費繁體中文線上小工具：2027 實領薪資與勞健保試算、加班費、資遣費、所得稅、房貸試算、民國西元年換算、生肖查詢。打開就能用，不用註冊。",
        body="home", schema="site"),
   dict(slug="salary/", title="2027 實領薪資試算｜勞保、健保、勞退自提一次算（116年最新）",
        desc="輸入月薪，立即算出 2027（116年）勞保、就保、健保自付額與勞退自提後的實領薪資，並附雇主負擔成本。依最新投保級距與費率計算。",
@@ -25,6 +25,12 @@ PAGES = [
   dict(slug="severance/", title="資遣費試算｜勞退新制資遣費、預告工資計算",
        desc="輸入到職日、離職日與平均月薪，依勞工退休金條例算出資遣費（每年 0.5 個月、上限 6 個月）與預告期間工資。",
        body="severance", schema="app", js="/assets/severance.js", name="資遣費試算"),
+  dict(slug="tax/", title="2027 報稅所得稅試算｜115 年度綜合所得稅、免稅額、級距一次算",
+       desc="輸入年薪與家庭狀況，算出 2027 年 5 月報稅（115 年度）應繳所得稅、退稅或補稅，自動比較夫妻合併與薪資分開計稅。",
+       body="tax", schema="app", js="/assets/tax.js", name="所得稅試算"),
+  dict(slug="mortgage/", title="房貸試算｜每月月付金、總利息、寬限期計算",
+       desc="輸入貸款金額、利率、年限，算出房貸每月月付金與總利息，支援寬限期與本息平均、本金平均攤還比較，附每年還款明細。",
+       body="mortgage", schema="app", js="/assets/mortgage.js", name="房貸試算"),
   dict(slug="about/", title=f"關於{SITE}", desc=f"{SITE}提供免費、免註冊的繁體中文實用計算工具。", body="about"),
   dict(slug="privacy/", title=f"隱私權政策｜{SITE}", desc=f"{SITE}隱私權政策，說明 Cookie 與廣告使用方式。", body="privacy"),
 ]
@@ -39,7 +45,7 @@ def head(p):
         ld.append({"@context":"https://schema.org","@type":"WebSite","name":SITE,"url":BASE+"/","inLanguage":"zh-TW"})
     if p.get("schema") == "app":
         ld.append({"@context":"https://schema.org","@type":"WebApplication","name":p["name"],"url":url,
-                   "applicationCategory":"FinanceApplication" if p["slug"] in ("salary/","overtime/","severance/") else "UtilitiesApplication",
+                   "applicationCategory":"FinanceApplication" if p["slug"] in ("salary/","overtime/","severance/","tax/","mortgage/") else "UtilitiesApplication",
                    "operatingSystem":"All","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}})
         ld.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"name":SITE,"item":BASE+"/"},
@@ -65,7 +71,7 @@ def head(p):
 {ads}{lds}</head>
 <body>
 <header class="site"><div class="wrap"><a class="logo" href="/">🧮 {SITE}</a>
-<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/year/">民國年</a></nav></div></header>
+<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/tax/">所得稅</a><a href="/mortgage/">房貸</a><a href="/year/">民國年</a></nav></div></header>
 <main><div class="wrap">
 """
 
