@@ -7,7 +7,7 @@ BASE = "https://kurai0000001-ui.github.io"
 SITE = "台灣小算盤"
 TODAY = datetime.date.today().isoformat()
 # AdSense：申請通過後把 ca-pub-XXXX 填進來即可，所有頁面自動帶入
-ADSENSE_CLIENT = ""
+ADSENSE_CLIENT = "ca-pub-4142752279365114"
 
 PAGES = [
   dict(slug="", title=f"{SITE}｜薪資、勞健保、民國年換算等免費線上工具",
@@ -50,7 +50,7 @@ def head(p):
         ld.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"name":SITE,"item":BASE+"/"},
             {"@type":"ListItem","position":2,"name":p["name"],"item":url}]})
-    ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
+    ads = (f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
            if ADSENSE_CLIENT else "")
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
     return f"""<!DOCTYPE html>
