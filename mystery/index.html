@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>誰拿走了大紅包｜過年全家推理遊戲，免費手機就能玩</title>
+<meta name="claude:search" content="過年全家一起玩的推理遊戲。輸入 4 到 8 位家人的名字，輪流傳一支手機看秘密身分卡，再對照現場線索找出誰拿走了大紅包。紅色供桌插圖風格，類似簡短版劇本殺、狼人殺。">
+<meta name="description" content="過年全家一起玩的推理遊戲：輸入 4 到 8 位家人的名字，傳一支手機就能玩，約 15 分鐘找出誰拿走了大紅包。">
+<link rel="canonical" href="https://kurai0000001-ui.github.io/mystery/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="台灣小算盤">
+<meta property="og:title" content="誰拿走了大紅包｜過年全家推理遊戲">
+<meta property="og:description" content="輸入家人的名字，傳一支手機就能玩。其中一個人拿走了紅包，而且可以說謊。免費，不用下載。">
+<meta property="og:url" content="https://kurai0000001-ui.github.io/mystery/">
+<meta property="og:image" content="https://kurai0000001-ui.github.io/mystery/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#9d1420;--deep:#6f0b16;--paper:#fff3dc;--ink:#3a0a0e;--gold:#f6c453;--soft:#ffdcc4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);font:17px/1.65 "LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:0 18px 48px}
+svg.scene{display:block;width:100%;max-width:620px;margin:auto}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.1;margin:18px 0 8px}
+h2{font-size:28px;line-height:1.25;margin:26px 0 8px}
+h3{font-size:19px;margin:20px 0 4px}
+p{margin:8px 0}
+button,input{font:inherit}
+button{min-height:48px;border:0;border-radius:10px;padding:8px 18px;background:var(--gold);color:var(--ink);font-weight:700;cursor:pointer}
+button.main{display:block;width:100%;min-height:58px;font-size:20px;margin-top:20px}
+button.alt{background:var(--deep);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:8px;margin:8px 0}
+.row input{flex:1;height:48px;border:0;border-radius:10px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:18px}
+.row button{flex:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.grid button{overflow-wrap:anywhere}
+.card{background:var(--paper);color:var(--ink);border-radius:16px;padding:20px;margin:18px 0}
+.card h2{margin-top:0}
+.card ul,.card ol{padding-left:1.3em;margin:4px 0}
+.role{background:var(--ink);color:var(--gold);border-radius:10px;padding:10px 14px;font-size:21px;font-weight:700}
+.clue{background:var(--deep);border-radius:12px;padding:14px 16px;margin:10px 0}
+.clue b{color:var(--gold)}
+a{color:var(--gold)}
+.err{color:#ffe08a;font-weight:700;min-height:1.6em}
+.small{font-size:15px;color:var(--soft)}
+footer{max-width:620px;margin:auto;padding:0 18px 36px;font-size:15px}
+footer a{display:inline-block;padding:10px 14px 10px 0}
+.card .small{color:#7a3b32}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 620 300" role="img" aria-label="供桌上原本放大紅包的位置空了">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#c42a2c"/><stop offset="1" stop-color="#9d1420"/></linearGradient></defs>
+<rect width="620" height="300" fill="url(#g)"/>
+<circle cx="310" cy="118" r="104" fill="#e8a63a"/><circle cx="310" cy="118" r="88" fill="#f6c453"/>
+<g fill="#7d0e1a"><rect x="24" y="0" width="62" height="196" rx="3"/><rect x="534" y="0" width="62" height="196" rx="3"/></g>
+<g fill="#f6c453" font-size="38" font-weight="700" text-anchor="middle" font-family="LXGW WenKai TC,serif"><text x="55" y="48">歲</text><text x="55" y="94">歲</text><text x="55" y="140">平</text><text x="55" y="186">安</text><text x="565" y="48">年</text><text x="565" y="94">年</text><text x="565" y="140">有</text><text x="565" y="186">餘</text></g>
+<path d="M60 216h500l22 26H38z" fill="#7a3a1c"/><rect x="38" y="242" width="544" height="58" fill="#552410"/><path d="M38 242h544v8H38z" fill="#a05a2c"/>
+<g fill="#6f0b16" opacity=".45"><ellipse cx="172" cy="222" rx="62" ry="6"/><ellipse cx="455" cy="222" rx="66" ry="6"/></g>
+<g><rect x="104" y="140" width="16" height="78" fill="#d5202c"/><rect x="115" y="140" width="5" height="78" fill="#8f0f1b"/><path d="M112 104c14 20 9 34 0 34s-14-14 0-34z" fill="#ffe08a"/><rect x="98" y="212" width="28" height="8" fill="#e8a63a"/></g>
+<g><rect x="500" y="140" width="16" height="78" fill="#d5202c"/><rect x="511" y="140" width="5" height="78" fill="#8f0f1b"/><path d="M508 104c14 20 9 34 0 34s-14-14 0-34z" fill="#ffe08a"/><rect x="494" y="212" width="28" height="8" fill="#e8a63a"/></g>
+<g fill="#f08a1d"><circle cx="168" cy="194" r="22"/><circle cx="208" cy="194" r="22"/><circle cx="188" cy="160" r="22"/></g><g fill="#c9620c"><path d="M168 216a22 22 0 0 0 20-32 26 26 0 0 1-20 32zM208 216a22 22 0 0 0 20-32 26 26 0 0 1-20 32zM188 182a22 22 0 0 0 20-32 26 26 0 0 1-20 32z"/></g><g fill="#3f7a35"><path d="M186 139q12-14 20-4-8 8-20 4zM166 173q10-10 16-4-6 7-16 4z"/></g>
+<path d="M414 186h70l-10 32h-50z" fill="#fff3dc"/><path d="M460 186h24l-10 32h-22z" fill="#e3c9a4"/><g fill="#d99a3d"><rect x="420" y="168" width="26" height="18" rx="4"/><rect x="450" y="168" width="26" height="18" rx="4"/><rect x="435" y="150" width="26" height="18" rx="4"/></g>
+<rect x="268" y="98" width="84" height="118" rx="6" fill="none" stroke="#7d0e1a" stroke-width="4" stroke-dasharray="10 8"/><text x="310" y="180" text-anchor="middle" font-size="64" font-weight="700" fill="#7d0e1a" font-family="LXGW WenKai TC,serif">？</text>
+</svg>
+<main id="app" aria-live="polite"></main>
+<footer><a href="/">更多免費小工具</a> <a href="/privacy/">隱私權政策</a></footer>
+
+<script id="engine">
+// 出題規則：清白的人只說實話；只有拿走紅包的人可以說謊。
+// 每個清白的人，都有另一位清白的人看到他與現場線索不符，所以不管怎麼說謊，答案都唯一。
+const FACTS = {
+  eat: { label: '嘴裡在吃', values: ['橘子', '瓜子', '鳳梨酥'],
+    clue: ['供桌旁邊掉了一小片橘子皮。', '供桌旁邊掉了幾片瓜子殼。', '供桌旁邊掉了一些鳳梨酥屑。'],
+    saw: v => `在吃${v}` },
+  foot: { label: '腳上穿著', values: ['拖鞋', '襪子', '布鞋'],
+    clue: ['地板上有半個拖鞋印。', '地板上有襪子滑過的痕跡，還留下一點毛線。', '地板上有布鞋的鞋底花紋。'],
+    saw: v => `穿著${v}` },
+  hand: { label: '剛剛在忙', values: ['貼春聯', '洗碗', '燒金紙'],
+    clue: ['放紅包的盤子上沾到春聯的金粉。', '放紅包的盤子上有洗碗精的泡沫。', '放紅包的盤子上有金紙的灰。'],
+    saw: v => `在${v}` }
+};
+const KEYS = Object.keys(FACTS);
+const MOTIVES = [
+  '其實是想偷偷再塞一千塊進去，結果還沒放回去就被大家發現了。',
+  '以為那是裝發票的袋子，順手收進口袋，發現時已經不敢講了。',
+  '怕小朋友把它拿去摺紙飛機，所以先藏起來，藏到自己也忘記放哪。',
+  '想測試大家多久才會發現，沒想到三分鐘就全家開會。',
+  '聽說把紅包放枕頭下會發財，想先借去睡一個午覺。'
+];
+const MISSIONS = [
+  '讓別人說出「恭喜發財」', '讓兩個人同時笑出來', '找機會稱讚三個不同的人', '讓某個人站起來',
+  '說一件自己小時候過年的糗事', '讓別人幫你倒一杯水或茶', '用台語說一句吉祥話', '讓別人說出「我沒有」',
+  '跟左邊的人擊掌', '讓別人講出今年的新年願望'
+];
+function shuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeCase(names, rnd = Math.random) {
+  const n = names.length, pick = a => a[Math.floor(rnd() * a.length)];
+  if (n < 4 || n > 8) throw new Error('需要 4 到 8 人');
+  const culprit = Math.floor(rnd() * n);
+  let facts, order, left;
+  do { // 線索一條一條縮小範圍，直到第三條才剩一人
+    facts = names.map(() => Object.fromEntries(KEYS.map(k => [k, Math.floor(rnd() * 3)])));
+    order = shuffle(KEYS, rnd);
+    left = [1, 2, 3].map(c => facts.filter(f => order.slice(0, c).every(k => f[k] === facts[culprit][k])).length);
+  } while (!(left[0] < n && left[0] > left[1] && left[1] >= 2 && left[2] === 1));
+  const saw = names.map(() => []);
+  const ring = shuffle([...names.keys()].filter(i => i !== culprit), rnd);
+  ring.forEach((w, x) => { // 清白的人圍成一圈，各自看到下一位與線索不符的特徵
+    const who = ring[(x + 1) % ring.length];
+    saw[w].push({ who, key: pick(KEYS.filter(k => facts[who][k] !== facts[culprit][k])) });
+  });
+  saw[ring[0]].push({ who: culprit, key: order[2] });
+  saw.forEach((s, w) => { // 其餘補到每人兩件，內容都是真的
+    while (s.length < 2) {
+      const who = Math.floor(rnd() * n), key = pick(KEYS);
+      if (who !== w && !s.some(o => o.who === who && o.key === key)) s.push({ who, key });
+    }
+    saw[w] = shuffle(s, rnd);
+  });
+  const missions = shuffle(MISSIONS, rnd);
+  return { names, culprit, facts, order, saw, missions: names.map((_, i) => missions[i]), motive: pick(MOTIVES) };
+}
+// 某位清白者為什麼不是他：回傳清白證人與看到的事
+function clear(c, i) {
+  for (let w = 0; w < c.names.length; w++) if (w !== i && w !== c.culprit)
+    for (const s of c.saw[w]) if (s.who === i && c.facts[i][s.key] !== c.facts[c.culprit][s.key]) return { w, key: s.key };
+  return null;
+}
+if (typeof module !== 'undefined') module.exports = { FACTS, KEYS, makeCase, clear };
+</script>
+<script>
+{
+const app = document.getElementById('app'), STORE = 'mystery-v1';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let S = { step: 'setup', names: ['阿公', '阿嬤', '爸爸', '媽媽', '姑姑', '弟弟'], sample: true };
+try { const o = JSON.parse(sessionStorage.getItem(STORE)); if (o && o.names) S = o; } catch (e) {}
+let open = null, err = ''; // 打開中的身分卡不存檔，重新整理時會自動蓋上
+const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
+const N = i => esc(S.c.names[i]);
+const val = (i, k) => FACTS[k].values[S.c.facts[i][k]];
+
+function card(i) {
+  const c = S.c, bad = i === c.culprit;
+  return `<div class="card"><h2>${N(i)}的秘密卡</h2>
+  <p class="role">${bad ? '大紅包是你拿走的' : '你是清白的'}</p>
+  <p>${bad ? '別被抓到。你可以說謊，也可以把別人拖下水。下面三件事都會變成現場線索。' : '找出是誰拿的。別人問你下面這些事，你都要說實話。'}</p>
+  <h3>你自己</h3><ul>${KEYS.map(k => `<li>${FACTS[k].label}：<b>${val(i, k)}</b></li>`).join('')}</ul>
+  <h3>你看到的</h3><ul>${c.saw[i].map(s => `<li><b>${N(s.who)}</b>${FACTS[s.key].saw(val(s.who, s.key))}</li>`).join('')}</ul>
+  <h3>秘密任務</h3><p>${c.missions[i]}。做到了，最後可以向大家炫耀。</p></div>
+  <button class="main" data-do="close">記好了，蓋起來</button>`;
+}
+const cover = i => `<h2>把手機交給${N(i)}</h2><p>其他人請轉頭。只有${N(i)}可以看下一頁。</p>
+  <button class="main" data-do="open" data-i="${i}">我是${N(i)}，打開秘密卡</button>`;
+
+const V = {
+  setup: () => `<h1>誰拿走了大紅包</h1>
+  <p>除夕夜，供桌上的摸彩大紅包不見了，拿走的人就坐在你們中間。傳一支手機就能玩，約 15 分鐘。</p>
+  <h2>今晚有誰</h2>
+  ${S.names.map((n, i) => `<div class="row"><input id="n${i}" value="${esc(n)}" maxlength="8" aria-label="第 ${i + 1} 位的名字" autocomplete="off">${S.names.length > 4 ? `<button class="alt" data-do="del" data-i="${i}" aria-label="移除第 ${i + 1} 位">移除</button>` : ''}</div>`).join('')}
+  ${S.names.length < 8 ? '<button class="alt" data-do="add">再加一位</button>' : ''}
+  <p class="small">${S.sample ? '上面是範例，請改成你家人的名字。' : ''}4 到 8 人。名字只留在這支手機，不會傳出去。小小孩可以和大人一組。</p>
+  <p class="err" role="alert">${err}</p>
+  <button class="main" data-do="start">開始發秘密卡</button>
+  <button class="main alt" data-do="share">分享給親友</button><p class="small" id="shared" role="status"></p>`,
+  deal: () => open === null ? cover(S.at) + `<p class="small">第 ${S.at + 1} 位，共 ${S.names.length} 位</p>` : card(open),
+  table: () => {
+    if (open !== null) return card(open);
+    if (S.peek != null) return cover(S.peek) + '<button class="main alt" data-do="unpeek">返回</button>';
+    const c = S.c;
+    return `<h2>${['每個人先說自己剛剛在做什麼', '對照第一條線索', '對照第二條線索', '線索到齊了'][S.clues]}</h2>
+    <p>${S.clues < 3 ? '輪流說出你自己的事、你看到的事，也可以互相追問。聊夠了再翻下一條線索。' : '三條線索都屬於同一個人。如果兩個人說法對不上，其中一個就在說謊。'}</p>
+    ${c.order.slice(0, S.clues).map((k, x) => `<div class="clue"><b>線索${'一二三'[x]}</b><br>${FACTS[k].clue[c.facts[c.culprit][k]]}</div>`).join('')}
+    <div class="clue small">清白的人一定要說實話，只有拿走紅包的人可以說謊。每個人只吃一種東西、穿一種鞋、忙一件事。</div>
+    ${S.clues < 3 ? `<button class="main" data-do="clue">翻開線索${'一二三'[S.clues]}</button>` : '<button class="main" data-do="vote">討論好了，開始投票</button>'}
+    <h3>忘記自己的卡？</h3><div class="grid">${c.names.map((_, i) => `<button class="alt" data-do="peek" data-i="${i}">${N(i)}</button>`).join('')}</div>`;
+  },
+  vote: () => `<h2>數到三，一起指向你懷疑的人</h2><p>被最多人指到的是誰？平手就再指一次。</p>
+  <div class="grid">${S.c.names.map((_, i) => `<button data-do="accuse" data-i="${i}">${N(i)}</button>`).join('')}</div>
+  <button class="main alt" data-do="back">再討論一下</button>`,
+  end: () => {
+    const c = S.c, win = S.accused === c.culprit;
+    return `<h1>${win ? '抓到了' : '抓錯人了'}</h1>
+    <p>${win ? '' : `${N(S.accused)}是清白的。`}大紅包是<b>${N(c.culprit)}</b>拿走的。</p>
+    <div class="card"><h2>${N(c.culprit)}的自白</h2><p>${c.motive}</p>
+    <h3>怎麼推理出來</h3><p>現場線索說，拿走的人${KEYS.map(k => FACTS[k].saw(val(c.culprit, k))).join('、')}。</p>
+    <ul>${c.names.map((_, i) => { if (i === c.culprit) return ''; const r = clear(c, i); return `<li>${N(i)}不是：${N(r.w)}看到${N(i)}${FACTS[r.key].saw(val(i, r.key))}</li>`; }).join('')}</ul>
+    <h3>大家的秘密任務</h3><ul>${c.names.map((_, i) => `<li>${N(i)}：${c.missions[i]}</li>`).join('')}</ul></div>
+    <button class="main" data-do="again">同一批人再玩一局</button><button class="main" data-do="share">分享給親友</button>
+    <p class="small" id="shared" role="status"></p>
+    <button class="main alt" data-do="reset">修改名單</button>`;
+  }
+};
+const URL_ = 'https://kurai0000001-ui.github.io/mystery/';
+async function share() { // 只分享遊戲網址，不含家人名字
+  const text = '過年一起玩「誰拿走了大紅包」：輸入家人的名字，傳一支手機就能玩，免費。';
+  const say = t => { document.getElementById('shared').textContent = t; };
+  if (navigator.share) try { return await navigator.share({ title: '誰拿走了大紅包', text, url: URL_ }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + URL_); say('已複製，貼到 LINE 群組就可以了。'); }
+  catch (e) { say('請複製這個網址：' + URL_); }
+}
+function draw() { app.innerHTML = V[S.step](); save(); }
+const read = () => { S.names = S.names.map((n, i) => { const e = document.getElementById('n' + i); return e ? e.value.trim() : n; }); };
+const begin = () => { S.c = makeCase(S.names); S.step = 'deal'; S.at = 0; S.clues = 0; S.peek = null; };
+const A = {
+  add() { read(); S.names.push(''); }, del(i) { read(); S.names.splice(i, 1); },
+  start() {
+    read();
+    if (S.names.some(n => !n)) return err = '還有空白的名字，請填上或移除。';
+    if (new Set(S.names).size < S.names.length) return err = '有兩個人名字一樣，請改成不同的稱呼。';
+    begin();
+  },
+  open(i) { open = i; },
+  close() { open = null; if (S.step === 'deal') { if (++S.at >= S.names.length) S.step = 'table'; } else S.peek = null; },
+  clue() { S.clues++; }, peek(i) { S.peek = i; }, unpeek() { S.peek = null; },
+  vote() { S.step = 'vote'; }, back() { S.step = 'table'; },
+  accuse(i) { S.accused = i; S.step = 'end'; }, again: begin, reset() { S.step = 'setup'; }
+};
+app.addEventListener('input', () => { read(); S.sample = false; save(); });
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  if (b.dataset.do === 'share') return share();
+  err = ''; A[b.dataset.do](+b.dataset.i); draw();
+  if (b.dataset.do === 'add') document.getElementById('n' + (S.names.length - 1)).focus();
+  else if (S.step !== 'setup') app.scrollIntoView();
+});
+draw();
+}
+</script>
+</body>
+</html>
