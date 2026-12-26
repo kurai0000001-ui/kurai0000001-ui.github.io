@@ -41,6 +41,9 @@ PAGES = [
   dict(slug="privacy/", title=f"隱私權政策｜{SITE}", desc=f"{SITE}隱私權政策，說明 Cookie 與廣告使用方式。", body="privacy"),
 ]
 
+# 不經過本程式產生的獨立頁面（自己維護 HTML），只列入 sitemap
+STANDALONE = ["mystery/"]
+
 def ad():
     return '<div class="ad-slot" aria-hidden="true"><!-- 廣告版位 --></div>'
 
@@ -96,7 +99,7 @@ def build():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(out)
-    urls = "".join(f"<url><loc>{BASE}/{p['slug']}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in PAGES)
+    urls = "".join(f"<url><loc>{BASE}/{p['slug']}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in PAGES + [dict(slug=x) for x in STANDALONE])
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
