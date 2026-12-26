@@ -134,6 +134,21 @@ function clear(c, i) {
 if (typeof module !== 'undefined') module.exports = { FACTS, KEYS, makeCase, clear };
 </script>
 <script>
+// 遊玩統計（Google Analytics 4）。GA_ID 留空就完全不載入。
+// 只送事件名稱、人數和有沒有抓到，絕對不要把家人名字放進事件。
+const GA_ID = '';
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+const track = (name, params) => { if (GA_ID) gtag('event', name, params); };
+if (GA_ID) {
+  gtag('js', new Date());
+  gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.append(s);
+}
+</script>
+<script>
 {
 const app = document.getElementById('app'), STORE = 'mystery-v1';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -163,7 +178,7 @@ const V = {
   <h2>今晚有誰</h2>
   ${S.names.map((n, i) => `<div class="row"><input id="n${i}" value="${esc(n)}" maxlength="8" aria-label="第 ${i + 1} 位的名字" autocomplete="off">${S.names.length > 4 ? `<button class="alt" data-do="del" data-i="${i}" aria-label="移除第 ${i + 1} 位">移除</button>` : ''}</div>`).join('')}
   ${S.names.length < 8 ? '<button class="alt" data-do="add">再加一位</button>' : ''}
-  <p class="small">${S.sample ? '上面是範例，請改成你家人的名字。' : ''}4 到 8 人。名字只留在這支手機，不會傳出去。小小孩可以和大人一組。</p>
+  <p class="small">${S.sample ? '上面是範例，請改成你家人的名字。' : ''}4 到 8 人。名字只留在這支手機，不會傳出去。我們只統計玩了幾局。小小孩可以和大人一組。</p>
   <p class="err" role="alert">${err}</p>
   <button class="main" data-do="start">開始發秘密卡</button>
   <button class="main alt" data-do="share">分享給親友</button><p class="small" id="shared" role="status"></p>`,
@@ -205,7 +220,7 @@ async function share() { // 只分享遊戲網址，不含家人名字
 }
 function draw() { app.innerHTML = V[S.step](); save(); }
 const read = () => { S.names = S.names.map((n, i) => { const e = document.getElementById('n' + i); return e ? e.value.trim() : n; }); };
-const begin = () => { S.c = makeCase(S.names); S.step = 'deal'; S.at = 0; S.clues = 0; S.peek = null; };
+const begin = () => { S.c = makeCase(S.names); S.step = 'deal'; S.at = 0; S.clues = 0; S.peek = null; track('game_start', { players: S.names.length }); };
 const A = {
   add() { read(); S.names.push(''); }, del(i) { read(); S.names.splice(i, 1); },
   start() {
@@ -218,12 +233,12 @@ const A = {
   close() { open = null; if (S.step === 'deal') { if (++S.at >= S.names.length) S.step = 'table'; } else S.peek = null; },
   clue() { S.clues++; }, peek(i) { S.peek = i; }, unpeek() { S.peek = null; },
   vote() { S.step = 'vote'; }, back() { S.step = 'table'; },
-  accuse(i) { S.accused = i; S.step = 'end'; }, again: begin, reset() { S.step = 'setup'; }
+  accuse(i) { S.accused = i; S.step = 'end'; track('game_end', { players: S.names.length, caught: i === S.c.culprit ? 'yes' : 'no' }); }, again: begin, reset() { S.step = 'setup'; }
 };
 app.addEventListener('input', () => { read(); S.sample = false; save(); });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'); if (!b) return;
-  if (b.dataset.do === 'share') return share();
+  if (b.dataset.do === 'share') { track('share_click'); return share(); }
   err = ''; A[b.dataset.do](+b.dataset.i); draw();
   if (b.dataset.do === 'add') document.getElementById('n' + (S.names.length - 1)).focus();
   else if (S.step !== 'setup') app.scrollIntoView();
