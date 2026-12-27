@@ -64,7 +64,7 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
 {
   const F = require('../games/glide/engine.js'), T0 = {}, seenEv = {};
   const play = (seed, limit, delay, wobble, smart) => {
-    const rnd = seeded('g' + seed), s = F.createFlight(seed % 4); let hits = 0, seen = null, since = 0, ox = 0, oy = 0;
+    const rnd = seeded('g' + seed), s = F.createFlight(seed % F.SCENES.length); let hits = 0, seen = null, since = 0, ox = 0, oy = 0;
     while (!s.over && s.t < limit) {
       if (smart) {
         const w = s.rows.find(r => r.d + r.thick > s.dist);
@@ -78,13 +78,24 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
     }
     return { s, hits };
   };
-  for (let g = 0; g < 80; g++) assert.strictEqual(play(g, 150, 0, 0, true).hits, 0, '關卡過不去');
+  for (let g = 0; g < 84; g++) assert.strictEqual(play(g, 150, 0, 0, true).hits, 0, '關卡過不去');
   const med = a => a.sort((x, y) => x - y)[a.length >> 1];
   T0.idle = med(Array.from({ length: 60 }, (_, g) => play(g, 200, 0, 0, false).s.t));
   T0.casual = med(Array.from({ length: 60 }, (_, g) => play(g, 300, .25, 2.4, true).s.t));
   T0.good = med(Array.from({ length: 60 }, (_, g) => play(g, 300, .2, 1.7, true).s.t));
   const n = play(1, 60, .1, .8, true).s; assert(n.t > 59 && n.near > 5);
-  console.log('飛鼠衝峽谷：80 局自動飛行零碰撞；存活秒數', JSON.stringify(T0), '60 秒擦身', n.near, '撞碎', n.smash);
+  console.log('飛鼠衝峽谷：84 局自動飛行零碰撞；存活秒數', JSON.stringify(T0), '60 秒擦身', n.near, '撞碎', n.smash);
   for (const k of ['near', 'smash', 'deflect', 'dodge', 'claw', 'updraft', 'fall', 'dive', 'over', 'scene']) assert(seenEv[k] > 0, k + ' 沒發生過');
   assert(T0.idle < 15 && T0.casual > 20 && T0.good > T0.casual);
+  // 障礙種類：每座山至少 7 種，連續三排不重複，沒有排不出路的情況
+  { const all = new Set(); for (let k = 0; k < F.SCENES.length; k++) { const s = F.createFlight(k), rnd = seeded('k' + k), seen = new Set(), list = []; s.nextHawk = 1e9; while (list.length < 300) { s.dist = k ? s.dist % 700 : s.dist % 700; F.fly(s, 1 / 60, rnd); s.grace = 9; s.hurt = false; for (const w of s.rows) if (!seen.has(w)) { seen.add(w); list.push(w.kind); all.add(w.kind); assert(w.shapes.every(o => Number.isFinite(F.gapTo(o, w.safe.x, w.safe.y)))); assert(Math.min(...w.shapes.map(o => F.gapTo(o, w.safe.x, w.safe.y))) > 1.3); } s.rows.length = 0; s.dist += 60; s.nextD = s.dist + 200; }
+    list.forEach((q, i) => i > 1 && assert(q !== list[i - 1] && q !== list[i - 2])); assert(new Set(list).size >= 7); } console.log('障礙種類', all.size, [...all].join()); }
+  // 每日挑戰：玩法不同的兩個人，看到的路線必須一樣
+  const route = busy => { const s = F.createFlight(3), a = seeded('d'), b = seeded('z'), rows = [], zones = [], seen = new Set(); while (s.dist < 4000) { F.autopilot(s); s.grace = 9; s.hurt = false; if (busy) { s.energy = 100; F.trick(s, ['drill', 'flip', 'roll'][Math.floor(s.t) % 3]); } F.fly(s, busy ? 1 / 60 : 1 / 120, a, b); for (const w of s.rows) if (!seen.has(w)) { seen.add(w); rows.push([w.d, w.shapes]); } for (const z of s.zones) if (!seen.has(z)) { seen.add(z); zones.push([z.k, z.d, z.x]); } } return JSON.stringify([rows.filter(r => r[0] < 4000), zones.filter(r => r[1] < 4000)]); };
+  assert(route(false).length > 2000 && route(false) === route(true), '每日挑戰路線不一致');
+  // 新手教學：依序做完四個動作才結束，過程不會受傷
+  const t = F.teach(F.createFlight(0)), order = []; let done = false; for (let i = 0; i < 120 * 40 && !done; i++) { const k = F.LESSONS[t.lesson]; if (k === 'steer') t.tx = Math.sin(t.t * 3) * 6; else F.trick(t, k); for (const e of F.fly(t, 1 / 120)) { assert(!['hit', 'claw', 'over'].includes(e.e)); if (e.e === 'smash') order.push('smash'); } const r = F.learn(t, 1 / 120); if (r) order.push(k); done = r === 'done'; }
+  assert.strictEqual(order.join(), 'steer,roll,flip,smash,smash,drill'); console.log('新手教學最快', t.t.toFixed(1), '秒');
+  const lazy = F.teach(F.createFlight(0)); for (let i = 0; i < 120 * 60; i++) { F.fly(lazy, 1 / 120); assert.strictEqual(F.learn(lazy, 1 / 120), ''); } assert(!lazy.over && !lazy.hurt);
+  assert.deepStrictEqual(['2027-01-05', '2027-03-01', '2027-05-31', '2027-06-01', '2027-09-09', '2027-12-01'].map(F.seasonOf), [3, 0, 0, 1, 2, 3]); assert.strictEqual(F.taiwanDay(Date.UTC(2026, 11, 27, 16)), '2026-12-28');
 }
