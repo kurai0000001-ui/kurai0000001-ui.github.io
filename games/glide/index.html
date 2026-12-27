@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>飛鼠衝峽谷｜3D 高速飛行小遊戲，免費線上玩</title>
-<meta name="claude:search" content="3D 高速飛行閃躲遊戲。玩家控制一隻白面鼯鼠，在寫實的岩石峽谷裡沿著溪水俯衝，用桶滾、後空翻、螺旋鑽三種空中特技閃過石柱、瀑布和俯衝的熊鷹。天色會從早晨變到夜晚，類似無盡飛行跑酷。">
-<meta name="description" content="操控台灣飛鼠在 3D 峽谷裡高速俯衝，用桶滾、後空翻、螺旋鑽閃過岩石和熊鷹。手機電腦都能玩，免下載、免註冊。">
+<meta name="claude:search" content="3D 高速飛行閃躲遊戲。玩家控制一隻白面鼯鼠，依序飛過太魯閣峽谷、陽明山芒草與硫磺噴氣孔、阿里山紅檜巨木林和玉山雲海，用三種空中特技躲開熊鷹、林鵰、褐林鴞和黃喉貂。寫實風格，類似無盡飛行跑酷。">
+<meta name="description" content="操控台灣飛鼠飛過太魯閣、陽明山、阿里山和玉山，用空中特技躲開熊鷹、林鵰、褐林鴞、黃喉貂。3D 寫實畫面，手機電腦都能玩，免下載、免註冊。">
 <link rel="canonical" href="https://kurai0000001-ui.github.io/games/glide/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="台灣小算盤">
 <meta property="og:title" content="飛鼠衝峽谷｜3D 高速飛行小遊戲">
-<meta property="og:description" content="操控台灣飛鼠在 3D 峽谷裡高速俯衝，用空中特技閃過岩石和熊鷹。">
+<meta property="og:description" content="操控台灣飛鼠飛過太魯閣、陽明山、阿里山和玉山，用空中特技躲開本土狩獵者。">
 <meta property="og:url" content="https://kurai0000001-ui.github.io/games/glide/">
 <meta property="og:image" content="https://kurai0000001-ui.github.io/games/glide/cover.jpg">
 <meta property="og:image:width" content="1200">
@@ -42,6 +42,11 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 .en{position:absolute;left:50%;top:18px;width:min(34vw,300px);height:12px;margin-left:calc(min(34vw,300px)/-2);border-radius:6px;background:#0a1a1fa6;overflow:hidden}.en i,.bar i{display:block;height:100%;background:#ffc04a;transform-origin:left;transform:scaleX(0)}.en::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:#fff}
 #warn{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:clamp(20px,4.6vw,30px);margin:0;opacity:0}#warn.on{opacity:1;color:#ffd36b;animation:rd .28s infinite alternate}#warn.now{color:#ff8064}
 @keyframes rd{to{transform:scale(1.06)}}
+#warn small{display:block;font-size:.72em;color:#fff}
+#place{position:absolute;left:0;right:0;top:27%;margin:0;text-align:center;opacity:0}#place b{font-size:clamp(46px,11vw,92px);letter-spacing:.08em;line-height:1.15}#place span{font-size:clamp(18px,3.6vw,26px)}#place.on{animation:pl 3s}@keyframes pl{0%{opacity:0;transform:translateY(14px)}14%,70%{opacity:1;transform:none}100%{opacity:0}}
+.pick{font-weight:700;margin:10px 0 4px!important}.rules table{width:100%;border-collapse:collapse}.rules th,.rules td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #c3d2ce}.rules a{color:var(--teal)}
+@media(max-width:360px){.hills button{font-size:14px!important}}
+.hills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hills button{min-height:48px;border:2px solid #b9cbc7;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:16px;padding:0}.hills [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 #hold{position:absolute;left:12px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#0a1a1fa6;opacity:0;pointer-events:none}.playing #hold{opacity:1;pointer-events:auto}#hold i{display:inline-block;width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .how{list-style:none;margin:0;padding:0}.how li{margin:2px 0}.bar{height:12px;border-radius:6px;background:#dbe7e4;overflow:hidden;margin:12px 0 6px}.bar i{background:var(--hot)}.opts{display:flex;flex-wrap:wrap;gap:0 22px}a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
 #flash{position:absolute;inset:0;background:#e3260f;opacity:0;pointer-events:none}#flash.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:.75}}
@@ -61,7 +66,7 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <div class="stage">
 <canvas id="cv" role="img" aria-label="飛鼠在 3D 峽谷裡飛行"></canvas>
 <div id="flash"></div>
-<div class="hud"><div class="l"><b id="pts">0</b><small>分</small></div><div class="r"><b id="kmh">0</b><small>公里／時</small></div><div class="en"><i id="bar"></i></div><p id="warn" role="status"></p><p id="pop"></p></div>
+<div class="hud"><div class="l"><b id="pts">0</b><small>分</small></div><div class="r"><b id="kmh">0</b><small>公里／時</small></div><div class="en"><i id="bar"></i></div><p id="warn" role="status"></p><p id="place"></p><p id="pop"></p></div>
 <button id="hold" aria-label="暫停"><i></i></button>
 <div class="skills"><button class="sk" id="roll"><span>桶滾</span></button><button class="sk" id="flip"><span>後空翻</span><small>40</small></button><button class="sk" id="drill"><span>螺旋鑽</span><small>80</small></button></div>
 <div class="over" id="over"></div>
@@ -70,18 +75,28 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <h2>怎麼玩</h2>
 <ul><li>電腦：移動滑鼠控制方向，也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，右下角三顆按鈕是特技。</li><li>貼著石頭飛過去叫「擦身」，越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身、吃光點、乘上升氣流和穿過瀑布都會集能量。</li><li>撞到第一次會受傷，用螺旋鑽就能恢復。受傷時再撞一次就結束。</li></ul>
 <h2>三種空中特技</h2>
-<ul><li>桶滾（右鍵或 Q）：不花能量，翻滾時撞到石頭只會彈開，也躲得過熊鷹。</li><li>後空翻（滾輪或 E）：花 40 能量，前進速度變慢約 2.6 秒，擦身分數加倍。</li><li>螺旋鑽（左鍵或空白鍵）：花 80 能量，2.3 秒內撞碎所有障礙。</li><li>6 秒內接不同的特技，分數會越疊越高。</li></ul>
+<ul><li>桶滾（右鍵或 Q）：不花能量，翻滾時撞到石頭只會彈開，也躲得過所有狩獵者。</li><li>後空翻（滾輪或 E）：花 40 能量，前進速度變慢約 2.6 秒，擦身分數加倍。</li><li>螺旋鑽（左鍵或空白鍵）：花 80 能量，2.3 秒內撞碎所有障礙。</li><li>6 秒內接不同的特技，分數會越疊越高。</li></ul>
+<h2>四座山與四種狩獵者</h2>
+<p>每飛 800 公尺會穿過一片雲，進到下一座山，並加 200 分。起飛前可以選從哪座山出發。</p>
+<table><tr><th>場景</th><th>狩獵者</th><th>怎麼躲</th></tr>
+<tr><td>太魯閣：大理石峽谷、溪水與瀑布</td><td>熊鷹，正面俯衝</td><td>離開紅圈</td></tr>
+<tr><td>陽明山：芒草、硫磺噴氣孔、火山錐</td><td>林鵰，張翅橫掃</td><td>換高度</td></tr>
+<tr><td>阿里山：月夜、紅檜巨木、雲海</td><td>褐林鴞，連撲兩次</td><td>離開紅圈，再閃一次</td></tr>
+<tr><td>玉山：主峰、積雪、冷杉、雲海</td><td>黃喉貂，從山壁跳出</td><td>左右閃</td></tr></table>
 <h2>畫面會卡怎麼辦</h2>
 <p>畫質預設是自動，跑不動時會自己降低。也可以在開始或暫停畫面，把畫質改成「流暢優先」。</p>
+<h2>這些動物真的會吃飛鼠嗎</h2>
+<p>會，四種都有紀錄。熊鷹的主要獵物包括飛鼠。褐林鴞在繁殖期帶回巢的獵物，以大赤鼯鼠和白面鼯鼠最常見。研究人員在宜蘭福山拍到林鵰帶飛鼠回巢。玉山塔塔加的黃喉貂調查，也記錄到白面鼯鼠。</p>
+<p>場景是依各地特色重新創作，不是實際地形，動物出現的地點也經過安排。參考資料：<a href="https://news.pts.org.tw/article/775724">公視新聞網（熊鷹）</a>、<a href="https://www.e-info.org.tw/node/59002">環境資訊中心（褐林鴞）</a>、<a href="https://sa.ylib.com/MagArticle.aspx?Unit=columns&amp;id=4229">科學人（林鵰）</a>、<a href="https://taiwan.md/nature/%E9%BB%83%E5%96%89%E8%B2%82/">Taiwan.md（黃喉貂）</a>。</p>
 <h2>飛鼠真的會飛嗎</h2>
-<p>飛鼠是張開身體兩側的飛膜滑翔，不是真的飛行。主角參考的是台灣中高海拔森林裡的白面鼯鼠，熊鷹是牠的天敵。</p>
+<p>飛鼠是張開身體兩側的飛膜滑翔，不是真的飛行。主角參考的是台灣特有亞種白面鼯鼠，中高海拔的森林比較常見。</p>
 </div>
 <footer class="foot"><a href="../change/">夜市找零王</a> <a href="../boom/">終極密碼鞭炮版</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
 <script src="../common.js"></script>
 <script src="../lib/three-0.160.1.min.js"></script>
-<script src="engine.js"></script>
-<script src="models.js"></script>
-<script src="world.js"></script>
-<script src="view.js"></script>
+<script src="engine.js?v=2"></script>
+<script src="models.js?v=2"></script>
+<script src="world.js?v=2"></script>
+<script src="view.js?v=2"></script>
 </body>
 </html>
