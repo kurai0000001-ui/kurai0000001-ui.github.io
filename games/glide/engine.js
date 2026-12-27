@@ -1,0 +1,123 @@
+// 飛鼠衝峽谷的規則（不含畫面，方便測試）。單位約等於公尺，玩家在 dist，往前飛。
+const HALF = 8, LOW = 1.2, TOPY = 13, BODY = .62, NEAR = 2.2, SEE = 330;
+const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
+function createFlight() {
+  return { t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 900, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, over: false };
+}
+const score = s => Math.floor(s.dist / 2) + s.bonus;
+// 點 (x, y) 離障礙表面多遠，負的代表在裡面。ahead 是障礙還有多遠，落石用
+function gapTo(o, x, y, ahead = 0) {
+  switch (o.k) {
+    case 'pillar': return Math.abs(x - o.x) - o.r;
+    case 'log': return Math.abs(y - o.y) - o.r;
+    case 'gate': return o.r - Math.hypot(x - o.x, y - o.y);
+    case 'cliff': return o.side * (o.x - x);
+    case 'rock': return Math.hypot(x - o.x, y - o.y - Math.max(0, ahead) * .16) - o.r;
+  }
+}
+const THICK = { pillar: 1.5, log: .8, gate: 1.2, cliff: 3, rock: 1.4 };
+const nearest = (row, x, y, ahead) => Math.min(...row.shapes.map(o => gapTo(o, x, y, ahead)));
+function makeShapes(level, at, rnd) {
+  const R = (a, b) => a + rnd() * (b - a), r = rnd(), out = [];
+  const pillar = () => ({ k: 'pillar', x: R(-8, 8), r: R(1, 1.7) }), log = () => ({ k: 'log', y: R(2, 12), r: R(.6, .95) });
+  if (r < .26) for (let i = 0; i < 2 + (level > .3) + (level > .7); i++) out.push(pillar());
+  else if (r < .46) { out.push(log()); if (level > .2) out.push(log()); if (level > .8) out.push(log()); }
+  else if (r < .63) out.push({ k: 'gate', x: at.x + R(-.6, .6), y: at.y + R(-.6, .6), r: R(3.6, 4.2) - level * .9 });
+  else if (r < .77) { const side = rnd() < .5 ? -1 : 1; out.push({ k: 'cliff', side, x: at.x + side * R(1.9, 3.4) }); if (level > .5) out.push(log()); }
+  else if (r < .9) for (let i = 0; i < 3 + level * 3; i++) out.push({ k: 'rock', x: R(-8, 8), y: R(2, 12), r: R(1.1, 2) });
+  else { out.push(pillar(), log()); if (level > .4) out.push(pillar()); }
+  return out;
+}
+function spawn(s, rnd) {
+  const cruise = Math.min(92, 42 + s.t * .6), level = Math.min(1, s.nextD / 5000), T = Math.max(.68, 1.35 - s.nextD / 7000) + rnd() * .3;
+  const from = s.safe, reach = 8.5 * T; let to, shapes, room, tries = 0;
+  do { // 安全點一定飛得到，而且離石頭很近但有空隙；盡量讓「直直飛」會撞到
+    to = { x: clampTo(from.x + (rnd() * 2 - 1) * reach, -6.6, 6.6), y: clampTo(from.y + (rnd() * 2 - 1) * reach * .8, 2.6, 11.4) };
+    shapes = makeShapes(level, to, rnd); tries++;
+    room = nearest({ shapes }, to.x, to.y);
+  } while (room < 1.65 - level * .3 || (tries < 40 && (room > 2.5 || nearest({ shapes }, from.x, from.y) > .4)));
+  const row = { d: s.nextD, shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k])), min: 99, id: Math.floor(rnd() * 1e9) };
+  s.rows.push(row); s.safe = to;
+  const len = cruise * T;
+  if (rnd() < .75) for (let i = 1; i <= 5; i++) { const u = i / 6, k = u * u * (3 - 2 * u), d = s.nextD - (s.lastLen || 60) * (1 - u); s.fruit.push({ d, x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }); }
+  s.lastLen = len; s.nextD += len;
+}
+// 三種特技。桶滾免費但有冷卻，另外兩種要花能量
+const COST = { roll: 0, flip: 40, drill: 80 }, HAWK_WARN = 2.2, HAWK_HIT = .5;
+const canTrick = (s, k) => !s.over && s.energy >= COST[k] && s.dash <= 0 && (k === 'roll' ? s.rollCd <= 0 : s.focus <= 0);
+function trick(s, k) { // 成功回傳得分，失敗回傳 0
+  if (!canTrick(s, k)) return 0;
+  s.energy -= COST[k];
+  if (k === 'roll') { s.roll = .5; s.rollCd = 1.4; s.rollDir = s.tx < s.x ? -1 : 1; s.vx += s.rollDir * 15; } // 翻滾中撞到只會彈開
+  if (k === 'flip') s.focus = 2.6; // 慢動作
+  if (k === 'drill') { s.dash = 2.3; s.hurt = false; } // 撞碎一切，也治好傷
+  if (s.trickT <= 0) s.tricks = []; // 6 秒內接不同特技，分數往上加
+  if (!s.tricks.includes(k)) s.tricks.push(k);
+  s.trickT = 6; const add = 40 * s.tricks.length ** 2; s.bonus += add; return add;
+}
+function fly(s, dt, rnd = Math.random) {
+  const ev = []; s.t += dt;
+  while (s.nextD < s.dist + SEE) spawn(s, rnd);
+  while (s.nextZone < s.dist + SEE) { // 上升氣流和瀑布
+    const k = rnd() < .5 ? 'updraft' : 'fall'; s.zones.push({ k, d: s.nextZone, len: k === 'fall' ? 2 : 34, x: k === 'fall' ? (rnd() < .5 ? -1 : 1) * 4.8 : (rnd() * 2 - 1) * 5, w: k === 'fall' ? 3.4 : 2.8 }); s.nextZone += 260 + rnd() * 260;
+  }
+  s.roll -= dt; s.rollCd -= dt; s.trickT -= dt; s.focus -= dt; s.push = (s.push || 0) - dt;
+  const cruise = Math.min(92, 42 + s.t * .6), want = cruise + (s.dash > 0 ? 45 : 0);
+  s.speed += (want - s.speed) * Math.min(1, dt * (s.dash > 0 ? 6 : 1.8)); s.top = Math.max(s.top, s.speed);
+  s.tx = clampTo(s.tx, -HALF, HALF); s.ty = clampTo(s.ty, LOW, TOPY);
+  s.vx = clampTo(s.vx + ((s.tx - s.x) * 210 - s.vx * 27) * dt, -34, 34); s.vy = clampTo(s.vy + ((s.ty - s.y) * 210 - s.vy * 27) * dt, -30, 30);
+  s.x += s.vx * dt; s.y += s.vy * dt; s.dist += s.speed * dt * (s.focus > 0 ? .45 : 1);
+  const was = s.dash; s.dash -= dt; if (was > 0 && s.dash <= 0) { s.grace = .8; ev.push({ e: 'calm' }); }
+  if (s.push > 0) s.vy -= 95 * dt;
+  s.lift = false;
+  for (const z of s.zones) if (s.dist > z.d && s.dist < z.d + z.len && Math.abs(s.x - z.x) < z.w) {
+    if (z.k === 'updraft') { s.lift = true; s.energy += 45 * dt; s.vy += 70 * dt; s.speed += 16 * dt; if (!z.used) { z.used = true; ev.push({ e: 'updraft' }); } }
+    else if (!z.used) { z.used = true; s.push = .28; s.bonus += 150; s.energy += 15; ev.push({ e: 'fall' }); }
+  }
+  if (s.zones.length && s.zones[0].d + s.zones[0].len < s.dist - 14) s.zones.shift();
+  hawkFly(s, dt, ev); if (s.over) return ev;
+  s.grace -= dt; s.streakT -= dt * (s.focus > 0 ? .4 : 1); if (s.streakT <= 0 && s.streak) s.streak = 0;
+  s.skim = Math.abs(s.x) > HALF - .7 || s.y < LOW + .5; if (s.skim && s.dash <= 0) s.energy += 9 * dt;
+  for (const w of s.rows) {
+    const ahead = w.d - s.dist; if (ahead > 4) break; if (w.done) continue;
+    if (Math.abs(ahead) <= w.thick) {
+      const g = Math.min(...w.shapes.map(o => Math.abs(ahead) <= THICK[o.k] ? gapTo(o, s.x, s.y, ahead) : 99)); w.min = Math.min(w.min, g);
+      if (g < BODY && s.dash > 0) { w.done = w.smashed = true; s.smash++; s.bonus += 80; ev.push({ e: 'smash', row: w }); }
+      else if (g < BODY && s.roll > 0) { w.done = true; s.grace = .5; s.roll = Math.max(s.roll, .3); s.speed *= .8; s.bonus += 60; ev.push({ e: 'deflect', row: w }); }
+      else if (g < BODY && s.grace <= 0) {
+        w.done = true; ev.push({ e: 'hit', row: w }); wound(s, ev); if (s.over) return ev;
+      }
+    } else if (ahead < 0) {
+      w.done = true;
+      if (w.min < NEAR && w.min >= BODY && s.dash <= 0) {
+        const close = w.min < 1.3; s.streak = Math.min(9, s.streak + 1); s.streakT = 3.2; s.best = Math.max(s.best, s.streak); s.near++;
+        const flair = s.roll > 0 || s.focus > 0, add = (close ? 100 : 50) * s.streak * (flair ? 2 : 1); s.bonus += add; s.energy += close ? 34 : 22; ev.push({ e: 'near', close, add, flair });
+      }
+    }
+  }
+  s.fruit = s.fruit.filter(f => {
+    if (Math.abs(f.d - s.dist) < 1.4 && Math.hypot(f.x - s.x, f.y - s.y) < (s.dash > 0 ? 4 : 1.7)) { s.bonus += 10; if (s.dash <= 0) s.energy += 2.5; ev.push({ e: 'fruit' }); return false; }
+    return f.d > s.dist - 8;
+  });
+  s.energy = Math.min(100, s.energy); if (s.energy >= COST.drill && !s.ready) ev.push({ e: 'ready' }); s.ready = s.energy >= COST.drill;
+  if (s.rows.length && s.rows[0].d < s.dist - 14) s.rows.shift();
+  return ev;
+}
+function wound(s, ev) { s.streak = 0; s.speed *= .5; if (s.hurt) { s.over = true; ev.push({ e: 'over' }); } else { s.hurt = true; s.grace = 1.5; } }
+function hawkFly(s, dt, ev) { // 熊鷹先盯上你，鎖定位置後俯衝；移開或翻滾就躲得掉
+  if (!s.hawk) { if (s.dist > s.nextHawk && s.dash <= 0) { s.hawk = { t: 0, x: s.x, y: s.y, locked: false }; ev.push({ e: 'hawk' }); } return; }
+  const h = s.hawk, k = s.focus > 0 ? .45 : 1; h.t += dt * k;
+  if (h.t < HAWK_WARN) { h.x += (s.x - h.x) * Math.min(1, dt * 7); h.y += (s.y - h.y) * Math.min(1, dt * 7); return; }
+  if (!h.locked) { h.locked = true; ev.push({ e: 'dive' }); }
+  if (h.t < HAWK_WARN + HAWK_HIT) return;
+  if (!h.done) {
+    h.done = true; const away = Math.hypot(s.x - h.x, s.y - h.y) > 2.3;
+    if (away || s.roll > 0 || s.dash > 0) { s.dodged++; s.bonus += 300; s.energy += 25; ev.push({ e: 'dodge' }); } else if (s.grace <= 0) { ev.push({ e: 'claw' }); wound(s, ev); }
+  }
+  if (h.t > HAWK_WARN + HAWK_HIT + 1.4) { s.hawk = null; s.nextHawk = s.dist + 700 + (s.dist * 37 % 400); }
+}
+function autopilot(s) { // 示範飛行與測試共用：飛向下一個安全點
+  const w = s.rows.find(r => r.d + r.thick > s.dist); if (w) { s.tx = w.safe.x; s.ty = w.safe.y; }
+  if (s.hawk && s.hawk.locked && !s.hawk.done && s.hawk.t > HAWK_WARN + .2) trick(s, 'roll');
+}
+if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, gapTo, HALF, LOW, TOPY };
