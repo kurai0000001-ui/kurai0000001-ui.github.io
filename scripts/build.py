@@ -48,6 +48,19 @@ PAGES = [
 # 不經過本程式產生的獨立頁面（自己維護 HTML），只列入 sitemap
 STANDALONE = ["mystery/", "games/change/", "games/boom/", "games/mahjong/"]
 
+# 相關工具（站內互連，幫助 SEO 與使用者找到下一個工具）
+TOOLS = {"salary/":"💰 實領薪資試算","overtime/":"⏰ 加班費試算","severance/":"📦 資遣費試算","tax/":"🧾 所得稅試算",
+         "mortgage/":"🏠 房貸試算","ping/":"📐 坪數換算","year/":"📅 民國西元年換算","days/":"🗓️ 日期天數計算"}
+RELATED = {"salary/":["overtime/","tax/","severance/"],"overtime/":["salary/","severance/","tax/"],
+           "severance/":["salary/","overtime/","days/"],"tax/":["salary/","mortgage/","overtime/"],
+           "mortgage/":["ping/","tax/","salary/"],"ping/":["mortgage/","days/","year/"],
+           "year/":["days/","salary/","tax/"],"days/":["year/","severance/","mortgage/"]}
+
+def related(slug):
+    if slug not in RELATED: return ""
+    cards = "".join(f'<div class="card"><a href="/{x}">{TOOLS[x]}</a></div>' for x in RELATED[slug])
+    return f'<h2>你可能也需要</h2>\n<div class="grid">{cards}</div>\n'
+
 def ad():
     return '<div class="ad-slot" aria-hidden="true"><!-- 廣告版位 --></div>'
 
@@ -102,11 +115,18 @@ def build():
         with open(os.path.join(ROOT, "scripts", "pages", p["body"] + ".html"), encoding="utf-8") as f:
             body = f.read().replace("{{AD}}", ad())
         js = f'<script src="{p["js"]}"></script>\n' if p.get("js") else ""
-        out = head(p) + body + FOOT + js + "</body>\n</html>\n"
+        out = head(p) + body + related(p["slug"]) + FOOT + js + "</body>\n</html>\n"
         d = os.path.join(ROOT, p["slug"])
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(out)
+    # 404 頁（GitHub Pages 找不到網址時顯示）
+    nf = dict(slug="404.html", title=f"找不到這個頁面｜{SITE}", desc="找不到這個頁面。", body=None)
+    links = "".join(f'<div class="card"><a href="/{k}">{v}</a></div>' for k, v in TOOLS.items())
+    with open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8") as f:
+        nfhead = "\n".join(l for l in head(nf).split("\n") if "pagead2" not in l)  # 404 頁不放廣告
+        f.write(nfhead.replace('<link rel="canonical" href="'+BASE+'/404.html">\n', '<meta name="robots" content="noindex">\n')
+                + f'<h1>找不到這個頁面</h1>\n<p>網址可能打錯了，或頁面已經移動。看看這些工具：</p>\n<div class="grid">{links}</div>\n' + FOOT + "</body>\n</html>\n")
     urls = "".join(f"<url><loc>{BASE}/{p['slug']}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in PAGES + [dict(slug=x) for x in STANDALONE])
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')

@@ -30,3 +30,4 @@ footer a{margin-right:1rem}
 .game img{display:block;width:100%;height:auto}
 .game h2{font-size:1.15rem;margin:.7rem 1rem 0}
 .game p{margin:.2rem 1rem}
+@media (max-width:640px){header.site nav{width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:.3rem}header.site nav a:first-child{margin-left:0}}
