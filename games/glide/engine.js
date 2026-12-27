@@ -55,7 +55,7 @@ const RECIPE = (level, at, rnd) => {
     mixed: () => [[pillar, log], [cone, log], [lean, rock], [pillar, lean], [cone, rock, rock]][N(0, 4)].map(f => f()).concat(level > .4 ? [pillar()] : [])
   };
 };
-function pick(s, mix, rnd) { // 最近兩排出現過的先不選，避免一直重複
+function pick(s, mix, rnd) { // 最近四排出現過的先不選，避免一直重複
   const list = Object.entries(mix).filter(q => !s.recent.includes(q[0])); let v = rnd() * list.reduce((a, q) => a + q[1], 0); for (const q of list) if ((v -= q[1]) < 0) return q[0]; return list[0][0];
 }
 const cruiseAt = d => Math.min(92, Math.sqrt(1764 + 1.2 * Math.max(0, d - SEE))); // 一般飛到這裡時的速度。只看距離，每日挑戰的路線才會人人相同
@@ -69,7 +69,7 @@ function spawn(s, rnd) {
     shapes = RECIPE(level, to, rnd)[kind](); tries++;
     room = nearest({ shapes }, to.x, to.y);
   } while (room < 1.65 - level * .3 || (tries < 88 && (room > 2.5 || nearest({ shapes }, from.x, from.y) > .4)));
-  s.recent = [kind, s.recent[0]]; const row = { d: s.nextD, kind, scene: sceneAt(s, s.nextD), shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k] + Math.abs(o.z || 0))), min: 99, id: Math.floor(rnd() * 1e9) };
+  s.recent = [kind, ...s.recent].slice(0, 4); const row = { d: s.nextD, kind, scene: sceneAt(s, s.nextD), shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k] + Math.abs(o.z || 0))), min: 99, id: Math.floor(rnd() * 1e9) };
   s.rows.push(row); s.safe = to;
   const len = cruise * T;
   if (rnd() < .75) for (let i = 1; i <= 5; i++) { const u = i / 6, k = u * u * (3 - 2 * u), d = s.nextD - (s.lastLen || 60) * (1 - u); s.fruit.push({ d, x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }); }

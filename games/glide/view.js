@@ -2,14 +2,16 @@
 (async () => {
 const $ = id => document.getElementById(id), stage = document.querySelector('.stage'), cv = $('cv'), touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 每座山的曲子：root 主音、scale 五聲音階、bass 四小節低音、tune 旋律（數字是音階第幾音，. 是休止）
+// 旋律全部是新寫的，沒有取用任何部落歌謠；音色模仿鼻笛、口簧琴、木琴、弓琴、木杵和腳鈴
+// drum：x 粗木杵 o 細木杵 s 腳鈴 w 木片；low 是口簧琴的節奏；tune 四句，一問一答
 const SONG = [
-  { bpm: 138, root: 55, scale: [0, 3, 5, 7, 10], bass: [0, -4, 3, -2], drum: 'x...s...x..xs...', hat: 8000, lead: 'flute', tune: ['5..7.8..7.5.4...', '8..7.5..4.5.....'], bed: { stream: .16 }, calls: ['bird', 'whistle', 'bird'] }, // 太魯閣：笛與溪水
-  { bpm: 132, root: 49, scale: [0, 2, 4, 7, 9], bass: [0, 5, -3, 0], drum: 'x..wx..wx.w.s..w', hat: 6500, lead: 'pluck', tune: ['5.57.98.7.5.4.5.', '7.79.a9.8.7.5...'], bed: { gust: .1, stream: .06 }, calls: ['vent', 'bird', 'insect'] }, // 陽明山：撥弦與噴氣
-  { bpm: 124, root: 46.25, scale: [0, 3, 5, 7, 10], bass: [0, 0, -4, -2], drum: 'x.....o.x...o...', hat: 9000, lead: 'bell', tune: ['5...8...7...4...', '9...7...8.....5.'], bed: { crick: .3 }, calls: ['owl', 'insect', 'frog', 'insect'] }, // 阿里山：夜裡的鐘聲與蟲鳴
-  { bpm: 144, root: 58.27, scale: [0, 2, 4, 7, 9], bass: [0, -3, 5, 7], drum: 'x.xos.x.x.xos.oo', hat: 7000, lead: 'flute', tune: ['5.7.9...a.9.7...', 'c...a.9.7.9.....'], bed: { gust: .22 }, calls: ['whistle', 'bird'] }, // 玉山：大鼓與高笛
-  { bpm: 128, root: 51.91, scale: [0, 2, 3, 7, 8], bass: [0, -4, 0, -5], drum: 'o...s..oo...s...', hat: 9500, lead: 'bell', tune: ['7..8..7...5.....', '9..8..7..5..3...'], bed: { gust: .28 }, calls: ['whistle'] }, // 雪山：冷冽的鐘聲與風
-  { bpm: 148, root: 43.65, scale: [0, 3, 5, 7, 10], bass: [0, 3, -2, 0], drum: 'xoxxs.oxxoxxs.oo', hat: 6000, lead: 'reed', tune: ['5.55.7..8.88.7..', 'a.a8.7..5.5.3...'], bed: { gust: .2 }, calls: ['bird'] }, // 大霸尖山：密集戰鼓
-  { bpm: 136, root: 65.41, scale: [0, 2, 4, 7, 9], bass: [0, 5, 7, 0], drum: 'x..ws..wx.wws...', hat: 8500, lead: 'pluck', tune: ['7.9.7.5.4.5.7...', 'a.9.7.9.5.7.4...'], bed: { gust: .1, crick: .05 }, calls: ['bird', 'bird', 'whistle'] } // 合歡山：輕快撥弦與鳥叫
+  { bpm: 126, root: 55, scale: [0, 2, 5, 7, 9], bass: [0, 0, 5, 0], drum: 'x..o..x.o..ox.o.', low: 'x.xx..x.x.xx..x.', lead: 'wood', echo: 'nose', tune: ['5.7.8.7.5...7...', '8.8.a.8.7.5.....', '5.4.5.7.8...a...', 'a.8.7.8.5.......'], bed: { stream: .16 }, calls: ['bird', 'whistle', 'bird'] }, // 太魯閣：木琴與溪水
+  { bpm: 118, root: 49, scale: [0, 2, 4, 7, 9], bass: [0, 5, 0, -3], drum: 'x...s.o.x..os.s.', low: 'x...x.x...x.x...', lead: 'nose', echo: 'bow', tune: ['7.....9.8.7.....', '5.....7.5.4.....', '7.....a.9.8.....', '7..5..4.5.......'], bed: { gust: .1, stream: .06 }, calls: ['vent', 'bird', 'insect'] }, // 陽明山：鼻笛與噴氣
+  { bpm: 108, root: 46.25, scale: [0, 3, 5, 7, 10], bass: [0, 0, -2, 0], drum: 'x.......o...s...', low: 'x..x..x...x..x..', lead: 'nose', echo: 'bow', tune: ['5.......7...8...', '7.......5.......', '8.......a...9...', '7...8...5.......'], bed: { crick: .3 }, calls: ['owl', 'insect', 'frog', 'insect'] }, // 阿里山：夜裡的鼻笛與蟲鳴
+  { bpm: 132, root: 41.2, scale: [0, 4, 7, 9, 12], bass: [0, 0, 0, 0], drum: 'x.o.x.o.xoo.x.o.', low: 'x.x.x.x.x.x.x.xx', lead: 'bow', echo: 'nose', tune: ['5.6.7.6.5.6.7.8.', '7...6...5.......', '7.8.9.8.7.8.6.7.', '8...7...5.......'], bed: { gust: .22 }, calls: ['whistle', 'bird'] }, // 玉山：弓琴與連綿的木杵
+  { bpm: 120, root: 51.91, scale: [0, 3, 5, 7, 10], bass: [0, -2, 0, 3], drum: 'x..s..s.o..s..s.', low: 'xx.xx.x.xx.xx.x.', lead: 'harp', echo: 'nose', tune: ['5.55.7.5.8.7.5..', '7.77.8.7.5......', '8.88.a.8.7.8.7..', '5.7.5.4.5.......'], bed: { gust: .28 }, calls: ['whistle'] }, // 雪山：口簧琴與腳鈴
+  { bpm: 142, root: 43.65, scale: [0, 2, 5, 7, 9], bass: [0, 5, 0, 7], drum: 'xsosxsosxsooxsos', low: 'x.xxx.xxx.xxx.xx', lead: 'harp', echo: 'wood', tune: ['5.7.5.8.7.5.7...', '8.a.8.7.8.......', '5.7.5.8.a.8.7...', '8.7.5.4.5.......'], bed: { gust: .2 }, calls: ['bird'] }, // 大霸尖山：步伐般的腳鈴
+  { bpm: 128, root: 58.27, scale: [0, 2, 5, 7, 9], bass: [0, 7, 5, 0], drum: 'x.wox.w.o.wox.w.', low: 'x..x..x.x..x..x.', lead: 'wood', echo: 'bow', tune: ['8.7.5.7.8.a.8...', '7.5.7.8.7.......', 'a.8.7.8.a.c.a...', '8.7.8.7.5.......'], bed: { gust: .1, crick: .05 }, calls: ['bird', 'bird', 'whistle'] } // 合歡山：輕快的木琴與鳥叫
 ];
 const snd = {
   on: store.get('glide-sound', true), c: null,
@@ -25,21 +27,31 @@ const snd = {
   },
   osc(type, f, f2, t, len, vol, to) { const c = this.c, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len); },
   hiss(f, f2, t, len, vol, to, q = 1) { const c = this.c, s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(); s.buffer = this.noise; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b).connect(g).connect(to); s.start(t, Math.random()); s.stop(t + len); },
-  // 各種樂器。撥弦像月琴、笛子帶氣音、鐘聲空靈、簧片粗獷
-  voice(kind, f, t, len, vol) {
+  // 會慢慢吹起來的長音：a 起音、滑音進入、微微抖動
+  blow(type, f, t, len, vol, to, a = .07) { const c = this.c, o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), d = c.createGain(); o.type = type; o.frequency.setValueAtTime(f * .955, t); o.frequency.exponentialRampToValueAtTime(f, t + a * 1.3); l.frequency.value = 5.1; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * .009, t + len * .6); l.connect(d).connect(o.frequency); g.gain.setValueAtTime(.0008, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.setValueAtTime(vol, t + len * .55); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(to); o.start(t); l.start(t); o.stop(t + len); l.stop(t + len); },
+  // 口簧琴：簧片的低音固定不變，靠嘴形突顯不同的泛音來唱出旋律
+  twang(f0, f, t, len, vol) { const c = this.c, o = c.createOscillator(), b = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f0; b.type = 'bandpass'; b.Q.value = 9; b.frequency.setValueAtTime(f * .7, t); b.frequency.exponentialRampToValueAtTime(f, t + len * .3); b.frequency.exponentialRampToValueAtTime(f * .8, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(b).connect(g).connect(this.mus); o.start(t); o.stop(t + len); },
+  voice(kind, f, t, len, vol, root) {
     const m = this.mus;
-    if (kind === 'pluck') { this.osc('triangle', f, f, t, len * 1.3, vol * 1.5, m); this.osc('sawtooth', f * 2.003, f * 2, t, len * .4, vol * .35, this.lp); }
-    if (kind === 'flute') { this.osc('sine', f * .985, f, t, len * 2.4, vol * 1.5, m); this.osc('triangle', f * 2, f * 2, t, len, vol * .25, m); this.hiss(f * 2, f * 2, t, len * .7, vol * .8, m, 8); }
-    if (kind === 'bell') { this.osc('sine', f, f, t, len * 4, vol, m); this.osc('sine', f * 2.76, f * 2.76, t, len * 1.6, vol * .35, m); }
-    if (kind === 'reed') this.osc('square', f * .97, f, t, len * 1.1, vol * .55, this.lp);
+    if (kind === 'nose') { this.blow('sine', f, t, len, vol * 1.5, m); this.blow('triangle', f * 2, t, len, vol * .16, m); this.hiss(f * 2, f * 2, t, len * .8, vol * .7, m, 6); }
+    if (kind === 'wood') { this.osc('sine', f, f, t, .34, vol * 2, m); this.osc('sine', f * 3.93, f * 3.9, t, .07, vol * .8, m); this.hiss(2400, 1700, t, .025, vol * 2, m, 1); }
+    if (kind === 'bow') { this.osc('triangle', f / 2, f / 2 * .997, t, len, vol * 1.9, m); this.osc('sawtooth', f, f, t, len * .5, vol * .4, this.lp); this.osc('sine', f * 1.5, f * 1.5, t, len * .7, vol * .35, m); }
+    if (kind === 'harp') { this.twang(root * 2, f, t, .24, vol * 7); this.osc('sine', f, f, t, .2, vol * .5, m); }
+  },
+  beatOn(k, root, t, hot) {
+    const m = this.mus;
+    if (k === 'x') { this.osc('sine', root * 2.04, root * 1.9, t, .3, .62, m); this.osc('sine', root * 5.4, root * 5.2, t, .07, .2, m); this.hiss(700, 420, t, .05, .5, m, 1); if (hot) this.osc('sine', 130, 44, t, .24, .6, m); }
+    if (k === 'o') { this.osc('sine', root * 4, root * 3.9, t, .2, .4, m); this.osc('sine', root * 10.6, root * 10.4, t, .05, .14, m); this.hiss(1100, 700, t, .035, .4, m, 1); }
+    if (k === 's') { [3130, 4270, 5810].forEach((f, i) => this.osc('sine', f, f, t + i * .009, .13, .045, m)); this.hiss(7200, 6200, t, .09, .22, m, 2); }
+    if (k === 'w') { this.osc('triangle', 940, 880, t, .05, .26, m); this.hiss(2600, 2000, t, .02, .4, m, 2); }
   },
   play() {
     if (!this.c || !live) return; if (this.next < this.c.currentTime) this.next = this.c.currentTime + .03;
     while (this.next < this.c.currentTime + .12) {
-      const q = SONG[sceneAt(s, s.dist)], i = this.beat++ % 64, t = this.next, bar = i >> 4, n = i % 16, root = q.root * 2 ** (q.bass[bar] / 12), hot = s.dash > 0 || s.streak > 2, drum = q.drum[n], hz = d => q.root * 2 ** ((q.scale[(d % 5 + 5) % 5] + Math.floor(d / 5) * 12) / 12) * 4;
-      if (drum === 'x') this.osc('sine', 150, 42, t, .22, .75, this.mus); if (drum === 'o') this.osc('sine', 210, 90, t, .3, .5, this.mus); if (drum === 's') this.hiss(1900, 1300, t, .16, .5, this.mus); if (drum === 'w') this.osc('triangle', 820, 640, t, .06, .3, this.mus);
-      if (n % 2) this.hiss(q.hat, q.hat, t, .04, .16, this.mus, 2); this.osc('sawtooth', root * (n % 4 === 2 ? 2 : 1), root, t, .13, .25, this.lp);
-      const line = q.tune[bar % 2 && i > 31 ? 1 : 0], d = parseInt(line[n], 36); if (!isNaN(d)) this.voice(q.lead, hz(d + (bar === 3 ? 1 : 0)), t, .2, .085); if (hot && n % 2 === 0) this.voice(q.lead, hz(5 + [0, 2, 4, 3, 5, 4, 2, 1][n / 2]), t, .12, .06);
+      const q = SONG[sceneAt(s, s.dist)], i = this.beat++ % 64, t = this.next, bar = i >> 4, n = i % 16, root = q.root * 2 ** (q.bass[bar] / 12), hot = s.dash > 0 || s.streak > 2, hz = d => q.root * 2 ** ((q.scale[(d % 5 + 5) % 5] + Math.floor(d / 5) * 12) / 12) * 4, len = 60 / q.bpm;
+      this.beatOn(q.drum[n], root, t, hot); if (q.low[n] === 'x') this.twang(root * 2, root * [6, 8, 10, 8][(n >> 2) + bar & 3], t, .19, n % 4 ? .5 : .85);
+      const phrase = Math.floor((this.beat - 1) / 64) % 2, d = parseInt(q.tune[bar][n], 36); if (!isNaN(d)) { let k = n + 1; while (k < 16 && q.tune[bar][k] === '.') k++; this.voice(bar % 2 && phrase ? q.echo : q.lead, hz(d), t, Math.min(1.5, (k - n) * len / 4 * 1.05), .085, root); }
+      if (hot && n % 2 === 0) this.voice('wood', hz(5 + [0, 2, 4, 3, 5, 4, 2, 1][n / 2]), t, .12, .05, root); if (s.t > 25 && n % 4 === 2) this.beatOn('s', root, t);
       this.next += 60 / (q.bpm + Math.min(20, s.t * .2)) / 4;
     }
     this.around();
@@ -179,7 +191,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && liv
 
 // ---- 面板 ----
 const SIZE = ['小', '中', '大'], size = () => { const v = store.get('glide-size', 1); return SIZE[v] ? v : 1; }, fitBtn = () => stage.style.setProperty('--k', [.8, 1, 1.25][size()] * (touch ? 1 : .85)); fitBtn();
-const best = () => store.get('glide-best', 0), row = (name, list, act, on) => `<p class="pick" id="p-${act}">${name}</p><div class="hills" role="group" aria-labelledby="p-${act}">${list.map((q, i) => `<button data-do="${act}" data-i="${i}" aria-pressed="${i === on}">${q}</button>`).join('')}</div>`, opts = () => `<div class="opts"><button class="snd" data-do="sound">音樂與音效：${snd.on ? '開' : '關'}</button><button class="snd" data-do="quality">畫質：${MODE[mode]}</button><button class="snd" data-do="size">按鈕大小：${SIZE[size()]}</button></div>`;
+const best = () => store.get('glide-best', 0), row = (name, list, act, on) => `<p class="pick" id="p-${act}">${name}</p><div class="hills" role="group" aria-labelledby="p-${act}">${list.map((q, i) => `<button data-do="${act}" data-i="${i}" aria-pressed="${i === on}">${q}</button>`).join('')}</div>`, opts = () => `<div class="opts"><button class="snd" data-do="sound">音樂與音效：${snd.on ? '開' : '關'}</button><button class="snd" data-do="quality">畫質：${MODE[mode]}${mode === 'auto' ? `（目前${['低', '中', '高', '極致'][W.quality]}）` : ''}</button><button class="snd" data-do="size">按鈕大小：${SIZE[size()]}</button></div>`;
 const DEX = [ // 圖片在 dex.webp，由左到右同順序
   ['eagle', '熊鷹', '台灣最大型的留鳥猛禽之一，羽冠和翅膀上的橫斑是特徵。主要獵物包括飛鼠。'], ['black', '林鵰', '一身黑褐色，翅膀又長又寬，常貼著樹冠慢慢盤旋。研究人員拍過牠帶飛鼠回巢。'], ['owl', '褐林鴞', '夜裡出沒的大型貓頭鷹，飛行很安靜。帶回巢的獵物以大赤鼯鼠和白面鼯鼠最常見。'], ['marten', '黃喉貂', '喉嚨到胸前是亮黃色，會爬樹也會追獵。從低海拔到高山都有紀錄，也會吃果實和蜂蜜。']
 ], SQT = ['白臉白肚、紅褐色的背。體長 35 到 43 公分，中高海拔森林較常見。', '台灣最大的飛鼠，全身赤褐色。體長 45 到 50 公分，分布在海拔 100 到 2,600 公尺。', '台灣最小的飛鼠，背部暗黃褐色，耳朵邊有黑色長毛。頭和身體只有 17 到 20 公分。'];
@@ -188,7 +200,7 @@ const asked = /daily/.test(location.search), fly1 = '<button class="go" data-do=
 const VIEW = {
   load: () => '<h1>飛鼠衝峽谷</h1><p id="load" role="status">正在載入峽谷</p><div class="bar"><i id="lb"></i></div>',
   fail: () => '<h2>這台裝置開不了</h2><p>這款遊戲需要瀏覽器的 3D 功能（WebGL 2）。請更新瀏覽器，或重新整理再試一次。</p><a class="go" href="../">玩其他小遊戲</a>',
-  start: () => { const day = taiwanDay(), db = dayBest(day), k = dayStart(day); return `<h1>飛鼠衝峽谷</h1>${best() ? `<p>你的紀錄：${best().toLocaleString()} 分</p>` : '<p>飛過台灣七座山，躲開會抓飛鼠的動物。</p>'}${asked ? '' : fly1}<button class="go day" data-do="daily">每日挑戰　${dayText(day)}<small>${SCENES[k].name}出發，所有人同一條路線${db ? `，你今天最高 ${db.toLocaleString()} 分` : ''}</small></button>${asked ? fly1 : ''}${row('從哪座山出發', SCENES.map(q => q.name.replace('尖山', '')), 'hill', from)}${row(`季節（現在是${SEASONS[seasonOf(day)]}天）`, SEASONS, 'season', season())}<div class="opts"><button class="snd" data-do="dex">飛鼠與圖鑑 ${found()}／4</button><button class="snd" data-do="learn">操作教學</button></div>${opts()}`; },
+  start: () => { const day = taiwanDay(), db = dayBest(day), k = dayStart(day); return `<h1>飛鼠衝峽谷</h1><p class="ver">第 5 版：15 種隨機障礙物、水面倒影、新配樂</p>${best() ? `<p>你的紀錄：${best().toLocaleString()} 分</p>` : '<p>飛過台灣七座山，躲開會抓飛鼠的動物。</p>'}${asked ? '' : fly1}<button class="go day" data-do="daily">每日挑戰　${dayText(day)}<small>${SCENES[k].name}出發，所有人同一條路線${db ? `，你今天最高 ${db.toLocaleString()} 分` : ''}</small></button>${asked ? fly1 : ''}${row('從哪座山出發', SCENES.map(q => q.name.replace('尖山', '')), 'hill', from)}${row(`季節（現在是${SEASONS[seasonOf(day)]}天）`, SEASONS, 'season', season())}<div class="opts"><button class="snd" data-do="dex">飛鼠與圖鑑 ${found()}／4</button><button class="snd" data-do="learn">操作教學</button></div>${opts()}`; },
   dex: () => `<h2>飛鼠與圖鑑</h2><p>躲過狩獵者就會收集到牠。三種飛鼠只有外觀不同，操作和分數都一樣。</p><h3>選飛鼠</h3><ul class="list">${SQUIRRELS.map((q, i) => `<li>${pic(i, open(i))}<div><b>${q.name}</b><p>${open(i) ? SQT[i] : `收集 ${q.need} 種狩獵者就能解鎖，目前 ${found()} 種。`}</p>${open(i) ? `<button class="use" data-do="use" data-i="${i}" aria-pressed="${i === mine}">${i === mine ? '使用中' : '換成這隻'}</button>` : ''}</div></li>`).join('')}</ul><h3>狩獵者</h3><ul class="list">${DEX.map(([k, n, t], i) => `<li>${pic(i + 3, dex[k])}<div><b>${dex[k] ? n : '還沒遇過'}</b><p>${dex[k] ? `${t}已躲過 ${dex[k]} 次。` : `在${SCENES.filter(q => q.hunter.includes(k)).map(q => q.name).join('、')}出沒。`}</p></div></li>`).join('')}</ul><button class="go" data-do="back">回到開始畫面</button>`,
   pause: () => `<h2>暫停中</h2><button class="go" data-do="resume">繼續飛</button>${opts()}`,
   end: () => `<h2>${s.record ? '新紀錄' : '撞在' + SCENES[sceneAt(s, s.dist)].name}</h2>${daily ? `<p>${dayText(daily)} 每日挑戰</p>` : ''}<p class="n">${score(s).toLocaleString()}</p><p>飛了 ${Math.round(s.dist).toLocaleString()} 公尺，最高時速 ${Math.round(s.top * 3.6)} 公里。擦身 ${s.near} 次，躲過狩獵者 ${s.dodged} 次，撞碎 ${s.smash} 個障礙。</p>${gained.map(q => `<p class="won">解鎖了${q.name}，到圖鑑就能換上。</p>`).join('')}${s.record ? '' : `<p>${daily ? '你今天最高' : '你的紀錄'}：${(daily ? dayBest(daily) : best()).toLocaleString()} 分</p>`}<button class="go" data-do="again">馬上再飛</button><button class="go alt" data-do="share">${daily ? '找朋友比今天的分數' : '分享成績'}</button><div class="opts"><button class="snd" data-do="back">回到開始畫面</button><button class="snd" data-do="dex">飛鼠與圖鑑</button></div><p id="shared" role="status"></p>`
