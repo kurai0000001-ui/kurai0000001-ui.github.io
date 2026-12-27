@@ -58,35 +58,31 @@ for (let g = 0; g < 1500; g++) {
 }
 assert.deepStrictEqual(M.makeHand(16, seeded('2027-1-1#2')), M.makeHand(16, seeded('2027-1-1#2')), '每日題目要固定');
 for (let d = 0; d < 1000; d++) [7, 10, 16, 16, 16].forEach((n, i) => M.makeHand(n, seeded(`day${d}#${i}`)));
-// 躲年獸：自動玩家要能一直過關（證明每個障礙都過得去），慢半拍的玩家會輸
-const N = load('nian');
-function run(seed, limit, late, slip) { // late：起跳時機誤差（秒），slip：忘記跳的機率
-  const rnd = seeded('n' + seed), s = N.fresh(); let plan = new Map(), hits = 0;
-  while (!s.over && s.t < limit) {
-    if (!s.air) for (const o of s.obs) if (!o.high && o.x > N.PX) {
-      if (!plan.has(o)) plan.set(o, rnd() < slip ? -9 : .31 + (rnd() - .5) * 2 * late);
-      if ((o.x - N.PX) / s.speed <= plan.get(o)) { N.press(s); plan.set(o, -9); }
-    }
-    hits += N.step(s, 1 / 120, rnd).filter(e => e === 'hit').length;
-  }
-  return { s, hits };
-}
-for (let g = 0; g < 60; g++) assert.strictEqual(run(g, 150, .05, 0).hits, 0, '障礙過不去');
-const mid = f => { const a = Array.from({ length: 60 }, (_, g) => N.metres(run(g, 400, .08, f).s)).sort((x, y) => x - y); return a[30]; };
-const casual = mid(.12), good = mid(.05); assert(good > casual && casual > 100);
-{ const s = N.fresh(); let e = []; while (!s.over) e.push(...N.step(s, 1 / 120)); assert.strictEqual(e.filter(x => x === 'hit').length - e.filter(x => x === 'bang').length <= 3, true); }
-
-// 接湯圓：碗速 460 的自動玩家能全接，而且完全不碰壞東西
-const Y = load('tangyuan'); let ideal = [];
-for (let g = 0; g < 200; g++) {
-  const rnd = seeded('t' + g), s = Y.fresh();
-  while (!s.over) {
-    const o = s.items.filter(i => !i.bad && i.y < Y.RIM).sort((a, b) => (Y.RIM - a.y) / a.v - (Y.RIM - b.y) / b.v)[0];
-    if (o) s.x += Math.max(-460 / 120, Math.min(460 / 120, o.x - s.x));
-    Y.step(s, 1 / 120, rnd);
-  }
-  assert.strictEqual(s.miss, 0); assert.strictEqual(s.bad, 0); assert.strictEqual(s.got, s.made); ideal.push(s.bowls);
-}
-assert(Math.min(...ideal) >= 9);
-console.log(`躲年獸：一般玩家約 ${casual} 公尺，熟練約 ${good} 公尺；接湯圓滿分 ${Math.min(...ideal)} 碗以上`);
 console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(dist));
+
+// 飛鼠衝峽谷：飛向安全點的自動玩家完全不會撞；反應慢或不操作會輸
+{
+  const F = require('../games/glide/engine.js'), T0 = {};
+  const play = (seed, limit, delay, wobble, smart) => {
+    const rnd = seeded('g' + seed), s = F.createFlight(); let hits = 0, seen = null, since = 0, ox = 0, oy = 0;
+    while (!s.over && s.t < limit) {
+      if (smart) {
+        const w = s.rows.find(r => r.d + r.thick > s.dist);
+        if (w !== seen) { seen = w; since = 0; ox = (rnd() - .5) * 2 * wobble; oy = (rnd() - .5) * 2 * wobble; }
+        since += 1 / 120; if (w && since > delay) { s.tx = w.safe.x + ox; s.ty = w.safe.y + oy; }
+        if (delay) F.fire(s);
+      }
+      for (const e of F.fly(s, 1 / 120, rnd)) if (e.e === 'hit') hits++;
+      assert(Number.isFinite(s.x + s.y + s.speed));
+    }
+    return { s, hits };
+  };
+  for (let g = 0; g < 80; g++) assert.strictEqual(play(g, 150, 0, 0, true).hits, 0, '關卡過不去');
+  const med = a => a.sort((x, y) => x - y)[a.length >> 1];
+  T0.idle = med(Array.from({ length: 60 }, (_, g) => play(g, 200, 0, 0, false).s.t));
+  T0.casual = med(Array.from({ length: 60 }, (_, g) => play(g, 300, .25, 2.4, true).s.t));
+  T0.good = med(Array.from({ length: 60 }, (_, g) => play(g, 300, .2, 1.7, true).s.t));
+  const n = play(1, 60, .1, .8, true).s; assert(n.t > 59 && n.near > 5);
+  console.log('飛鼠衝峽谷：80 局自動飛行零碰撞；存活秒數', JSON.stringify(T0), '60 秒擦身', n.near, '撞碎', n.smash);
+  assert(T0.idle < 15 && T0.casual > 20 && T0.good > T0.casual);
+}
