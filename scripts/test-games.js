@@ -62,7 +62,7 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
 
 // 飛鼠衝峽谷：飛向安全點的自動玩家完全不會撞；反應慢或不操作會輸
 {
-  const F = require('../games/glide/engine.js'), T0 = {};
+  const F = require('../games/glide/engine.js'), T0 = {}, seenEv = {};
   const play = (seed, limit, delay, wobble, smart) => {
     const rnd = seeded('g' + seed), s = F.createFlight(); let hits = 0, seen = null, since = 0, ox = 0, oy = 0;
     while (!s.over && s.t < limit) {
@@ -70,9 +70,10 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
         const w = s.rows.find(r => r.d + r.thick > s.dist);
         if (w !== seen) { seen = w; since = 0; ox = (rnd() - .5) * 2 * wobble; oy = (rnd() - .5) * 2 * wobble; }
         since += 1 / 120; if (w && since > delay) { s.tx = w.safe.x + ox; s.ty = w.safe.y + oy; }
-        if (delay) F.fire(s);
+        if (s.hawk && s.hawk.locked && s.hawk.t > 2.4 && (!delay || rnd() < .02)) F.trick(s, 'roll');
+        if (delay && s.energy > 95) F.trick(s, rnd() < .5 ? 'drill' : 'flip');
       }
-      for (const e of F.fly(s, 1 / 120, rnd)) if (e.e === 'hit') hits++;
+      for (const e of F.fly(s, 1 / 120, rnd)) { if (e.e === 'hit' || e.e === 'claw') hits++; seenEv[e.e] = (seenEv[e.e] || 0) + 1; }
       assert(Number.isFinite(s.x + s.y + s.speed));
     }
     return { s, hits };
@@ -84,5 +85,6 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
   T0.good = med(Array.from({ length: 60 }, (_, g) => play(g, 300, .2, 1.7, true).s.t));
   const n = play(1, 60, .1, .8, true).s; assert(n.t > 59 && n.near > 5);
   console.log('飛鼠衝峽谷：80 局自動飛行零碰撞；存活秒數', JSON.stringify(T0), '60 秒擦身', n.near, '撞碎', n.smash);
+  for (const k of ['near', 'smash', 'deflect', 'dodge', 'claw', 'updraft', 'fall', 'dive', 'over']) assert(seenEv[k] > 0, k + ' 沒發生過');
   assert(T0.idle < 15 && T0.casual > 20 && T0.good > T0.casual);
 }

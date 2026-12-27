@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>飛鼠衝峽谷｜3D 高速飛行小遊戲，免費線上玩</title>
-<meta name="claude:search" content="3D 高速飛行閃躲遊戲。玩家控制一隻戴護目鏡的紅褐色飛鼠，在大理石峽谷裡俯衝，貼著石柱飛過去集能量，再衝刺撞碎障礙。低多邊形峽谷風景，天色會從早晨變到夜晚，類似無盡飛行跑酷。">
-<meta name="description" content="操控台灣飛鼠在 3D 峽谷裡高速俯衝，貼著岩石飛過去集能量，衝刺撞碎一切。手機電腦都能玩，免下載、免註冊。">
+<meta name="claude:search" content="3D 高速飛行閃躲遊戲。玩家控制一隻白面鼯鼠，在寫實的岩石峽谷裡沿著溪水俯衝，用桶滾、後空翻、螺旋鑽三種空中特技閃過石柱、瀑布和俯衝的熊鷹。天色會從早晨變到夜晚，類似無盡飛行跑酷。">
+<meta name="description" content="操控台灣飛鼠在 3D 峽谷裡高速俯衝，用桶滾、後空翻、螺旋鑽閃過岩石和熊鷹。手機電腦都能玩，免下載、免註冊。">
 <link rel="canonical" href="https://kurai0000001-ui.github.io/games/glide/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="台灣小算盤">
 <meta property="og:title" content="飛鼠衝峽谷｜3D 高速飛行小遊戲">
-<meta property="og:description" content="操控台灣飛鼠在 3D 峽谷裡高速俯衝，貼著岩石飛過去集能量，衝刺撞碎一切。">
+<meta property="og:description" content="操控台灣飛鼠在 3D 峽谷裡高速俯衝，用空中特技閃過岩石和熊鷹。">
 <meta property="og:url" content="https://kurai0000001-ui.github.io/games/glide/">
 <meta property="og:image" content="https://kurai0000001-ui.github.io/games/glide/cover.jpg">
 <meta property="og:image:width" content="1200">
@@ -33,11 +33,17 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 #pop{position:absolute;top:19%;left:0;right:0;text-align:center;font-size:clamp(22px,5vw,34px);opacity:0;margin:0}
 #pop.go2{animation:pop .95s ease-out}#pop.big{font-size:clamp(30px,8vw,54px);color:#ffe08a}
 @keyframes pop{0%{opacity:0;transform:scale(1.5)}14%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-#dash{position:absolute;right:16px;bottom:18px;left:auto;width:clamp(150px,34vw,240px);height:64px;border:3px solid #fff;border-radius:14px;background:#0b2b33b3;color:#fff;font-size:21px;font-weight:900;overflow:hidden;opacity:0;pointer-events:none;padding:0}
-.playing #dash{opacity:1;pointer-events:auto}
-#dash i{position:absolute;inset:0;background:var(--teal);transform-origin:left}#dash span{position:relative}
-#dash.ready i{background:var(--hot)}#dash.ready{animation:rd .5s infinite alternate}#dash.now i{background:#e0a21c}
-@keyframes rd{to{transform:scale(1.07)}}
+.skills{position:absolute;right:14px;bottom:16px;display:flex;gap:10px;align-items:flex-end;opacity:0;pointer-events:none}.playing .skills{opacity:1;pointer-events:auto}
+.sk{position:relative;width:76px;height:76px;border-radius:50%;border:3px solid #ffffff73;background:#0a1a1fa6;color:#ffffffa6;font-weight:900;font-size:17px;line-height:1.15;padding:0;touch-action:none;overflow:hidden;-webkit-touch-callout:none}
+.sk small{display:block;font-size:13px;font-weight:700}.sk.can{border-color:#fff;color:#fff}.sk.act{background:#d9962a;border-color:#fff;color:#fff}#drill{width:92px;height:92px;font-size:20px}#drill.can{background:var(--hot)}
+#roll::before{content:"";position:absolute;inset:0;background:#0009;transform-origin:bottom;transform:scaleY(var(--cd,0))}#roll>*{position:relative}
+@media(pointer:fine){.skills{transform:scale(.8);transform-origin:right bottom;opacity:.85!important}.stage:not(.playing) .skills{opacity:0!important}}
+.sk.no{animation:no .25s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.en{position:absolute;left:50%;top:18px;width:min(34vw,300px);height:12px;margin-left:calc(min(34vw,300px)/-2);border-radius:6px;background:#0a1a1fa6;overflow:hidden}.en i,.bar i{display:block;height:100%;background:#ffc04a;transform-origin:left;transform:scaleX(0)}.en::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:#fff}
+#warn{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:clamp(20px,4.6vw,30px);margin:0;opacity:0}#warn.on{opacity:1;color:#ffd36b;animation:rd .28s infinite alternate}#warn.now{color:#ff8064}
+@keyframes rd{to{transform:scale(1.06)}}
+#hold{position:absolute;left:12px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#0a1a1fa6;opacity:0;pointer-events:none}.playing #hold{opacity:1;pointer-events:auto}#hold i{display:inline-block;width:14px;height:18px;border:solid #fff;border-width:0 5px}
+.how{list-style:none;margin:0;padding:0}.how li{margin:2px 0}.bar{height:12px;border-radius:6px;background:#dbe7e4;overflow:hidden;margin:12px 0 6px}.bar i{background:var(--hot)}.opts{display:flex;flex-wrap:wrap;gap:0 22px}a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
 #flash{position:absolute;inset:0;background:#e3260f;opacity:0;pointer-events:none}#flash.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:.75}}
 .playing.hurt::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px #d3200cb8}
 .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:18px max(18px,6vw);overflow:auto}
@@ -55,22 +61,27 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <div class="stage">
 <canvas id="cv" role="img" aria-label="飛鼠在 3D 峽谷裡飛行"></canvas>
 <div id="flash"></div>
-<div class="hud"><div class="l"><b id="pts">0</b><small>分</small></div><div class="r"><b id="kmh">0</b><small>公里／時</small></div><p id="pop"></p></div>
-<button id="dash" aria-label="衝刺"><i id="bar"></i><span>衝刺</span></button>
+<div class="hud"><div class="l"><b id="pts">0</b><small>分</small></div><div class="r"><b id="kmh">0</b><small>公里／時</small></div><div class="en"><i id="bar"></i></div><p id="warn" role="status"></p><p id="pop"></p></div>
+<button id="hold" aria-label="暫停"><i></i></button>
+<div class="skills"><button class="sk" id="roll"><span>桶滾</span></button><button class="sk" id="flip"><span>後空翻</span><small>40</small></button><button class="sk" id="drill"><span>螺旋鑽</span><small>80</small></button></div>
 <div class="over" id="over"></div>
 </div>
 <div class="rules">
 <h2>怎麼玩</h2>
-<ul><li>電腦：移動滑鼠控制方向，點一下或按空白鍵衝刺。也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，按右下角的按鈕衝刺。</li><li>貼著石頭飛過去叫「擦身」，貼得越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身和吃果子會集能量。集滿後衝刺，2 秒多的時間內可以撞碎所有障礙。</li><li>撞到第一次會受傷，成功衝刺就能恢復。受傷時再撞一次就結束。</li></ul>
-<h2>想拿高分</h2>
-<p>不要躲太遠。果子排出的路線一定飛得過去，而且離石頭很近，跟著它飛最容易連續擦身。能量集滿後先留著，遇到閃不掉的障礙再用。</p>
+<ul><li>電腦：移動滑鼠控制方向，也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，右下角三顆按鈕是特技。</li><li>貼著石頭飛過去叫「擦身」，越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身、吃光點、乘上升氣流和穿過瀑布都會集能量。</li><li>撞到第一次會受傷，用螺旋鑽就能恢復。受傷時再撞一次就結束。</li></ul>
+<h2>三種空中特技</h2>
+<ul><li>桶滾（右鍵或 Q）：不花能量，翻滾時撞到石頭只會彈開，也躲得過熊鷹。</li><li>後空翻（滾輪或 E）：花 40 能量，前進速度變慢約 2.6 秒，擦身分數加倍。</li><li>螺旋鑽（左鍵或空白鍵）：花 80 能量，2.3 秒內撞碎所有障礙。</li><li>6 秒內接不同的特技，分數會越疊越高。</li></ul>
+<h2>畫面會卡怎麼辦</h2>
+<p>畫質預設是自動，跑不動時會自己降低。也可以在開始或暫停畫面，把畫質改成「流暢優先」。</p>
 <h2>飛鼠真的會飛嗎</h2>
-<p>飛鼠是張開身體兩側的飛膜滑翔，不是真的飛行。台灣有大赤鼯鼠等幾種飛鼠，遊戲裡的主角參考了牠紅褐色的毛。</p>
+<p>飛鼠是張開身體兩側的飛膜滑翔，不是真的飛行。主角參考的是台灣中高海拔森林裡的白面鼯鼠，熊鷹是牠的天敵。</p>
 </div>
 <footer class="foot"><a href="../change/">夜市找零王</a> <a href="../boom/">終極密碼鞭炮版</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
 <script src="../common.js"></script>
 <script src="../lib/three-0.160.1.min.js"></script>
 <script src="engine.js"></script>
+<script src="models.js"></script>
+<script src="world.js"></script>
 <script src="view.js"></script>
 </body>
 </html>
