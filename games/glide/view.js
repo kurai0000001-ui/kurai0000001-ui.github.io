@@ -39,7 +39,14 @@ const snd = {
 };
 
 // ---- 遊戲狀態 ----
-let s = createFlight(), W = null, live = false, demo = true, paused = false, last = 0, acc = 0, slow = 0, dead = 0;
+const PLACE = [
+  { h: '大理石峽谷', w: '熊鷹會正面俯衝，往旁邊閃開' },
+  { h: '芒草與硫磺噴氣孔', w: '林鵰會橫掃過來，換個高度' },
+  { h: '紅檜巨木與雲海', w: '褐林鴞會連續撲兩次' },
+  { h: '海拔 3,952 公尺', w: '黃喉貂會從山壁撲來，左右閃開' }
+];
+let from = store.get('glide-from', 0); if (![0, 1, 2, 3].includes(from)) from = 0;
+let s = createFlight(from), W = null, live = false, demo = true, paused = false, last = 0, acc = 0, slow = 0, dead = 0;
 const buzz = v => { if (navigator.vibrate) try { navigator.vibrate(v); } catch (e) {} };
 const pop = (t, big) => { const p = $('pop'); p.textContent = t; p.className = ''; void p.offsetWidth; p.className = big ? 'go2 big' : 'go2'; };
 const shake = v => { W.S.shake = Math.max(W.S.shake, v); }, burst = row => { W.dropRow(row); row.gone = true; }; // 撞到就碎掉，鏡頭才不會卡在石頭裡
@@ -51,6 +58,7 @@ function events(ev) {
     if (e.e === 'deflect') { W.shatter(s.x, s.y, -2, 14, 14); shake(.45); }
     if (e.e === 'fall') { W.S.wet = 1; shake(.4); }
     if (demo) continue;
+    if (e.e === 'scene') { place(); snd.fx('ready'); }
     if (e.e === 'near') { pop(`${e.close ? '超驚險' : '擦身'} +${e.add}${e.flair ? '　特技加倍' : ''}${s.streak > 1 ? `　連續 ${s.streak}` : ''}`, e.close); snd.fx('near', s.streak); if (e.close) { slow = .1; shake(.22); buzz(15); } }
     if (e.e === 'fruit') snd.fx('fruit');
     if (e.e === 'ready') { snd.fx('ready'); pop('可以鑽石頭了'); }
@@ -58,13 +66,14 @@ function events(ev) {
     if (e.e === 'deflect') { snd.fx('deflect'); pop('翻滾彈開 +60'); buzz(25); }
     if (e.e === 'updraft') { snd.fx('updraft'); pop('上升氣流，能量增加'); }
     if (e.e === 'fall') { snd.fx('fall'); pop('穿過瀑布 +150', true); buzz(30); }
-    if (e.e === 'hawk') { snd.fx('hawk'); $('warn').textContent = '熊鷹盯上你了'; $('warn').className = 'on'; buzz([30, 60, 30]); }
-    if (e.e === 'dive') { snd.fx('dive'); $('warn').textContent = '俯衝！快閃開'; $('warn').className = 'on now'; buzz(60); }
-    if (e.e === 'dodge') { snd.fx('dodge'); pop('躲過熊鷹 +300', true); shake(.4); }
-    if (e.e === 'hit' || e.e === 'claw') { snd.fx('hit'); slow = .3; shake(1); hurtFlash(); buzz([80, 40, 80]); if (!s.over) pop(e.e === 'claw' ? '被熊鷹抓傷，螺旋鑽可以恢復' : '受傷了，螺旋鑽可以恢復'); }
+    if (e.e === 'hawk') { snd.fx('hawk'); $('warn').innerHTML = `${HUNTERS[s.hawk.kind].name}盯上你了<small>${PLACE[sceneAt(s, s.dist)].w.split('，').pop()}</small>`; $('warn').className = 'on'; buzz([30, 60, 30]); }
+    if (e.e === 'dive') { snd.fx('dive'); $('warn').textContent = { black: '換高度！', marten: '左右閃！' }[s.hawk.kind] || '快閃開！'; $('warn').className = 'on now'; buzz(60); }
+    if (e.e === 'dodge') { snd.fx('dodge'); if (e.last) pop(`躲過${HUNTERS[s.hawk.kind].name} +300`, true); else pop('還會再撲一次'); shake(.4); }
+    if (e.e === 'hit' || e.e === 'claw') { snd.fx('hit'); slow = .3; shake(1); hurtFlash(); buzz([80, 40, 80]); if (!s.over) pop(e.e === 'claw' ? `被${HUNTERS[s.hawk.kind].name}抓傷，螺旋鑽可以恢復` : '受傷了，螺旋鑽可以恢復'); }
     if (e.e === 'over') { dead = 1.1; live = false; }
   }
 }
+const place = () => { const k = sceneAt(s, s.dist), p = $('place'); p.innerHTML = `<b>${SCENES[k].name}</b><span>${PLACE[k].h}</span>`; p.className = ''; void p.offsetWidth; p.className = 'on'; };
 const NAME = { roll: '桶滾', flip: '後空翻', drill: '螺旋鑽' };
 function doTrick(k) {
   if (!live || paused) return; const add = trick(s, k);
@@ -82,9 +91,9 @@ function step(raw) {
   slow = Math.max(0, slow - raw); const dt = raw * (slow > 0 && !calm ? .3 : 1) * (dead > 0 ? .35 : 1);
   if (dead > 0) { dead -= raw; s.speed += (14 - s.speed) * (1 - Math.exp(-2 * raw)); s.dist += s.speed * dt; if (dead <= 0) finish(); }
   else if (live || demo) { acc += dt; while (acc >= 1 / 120 && !s.over) { if (demo) autopilot(s); else if (keys.size) { s.tx += ((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0)) * 19 / 120; s.ty += ((keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0)) * 17 / 120; } events(fly(s, 1 / 120)); acc -= 1 / 120; } }
-  if (demo && s.dist > 5000) reset(); snd.tick(); return dt;
+  if (demo && s.dist > LEG * 4) reset(); snd.tick(); return dt;
 }
-function reset() { if (W) W.clear(); s = createFlight(); acc = slow = dead = 0; $('warn').className = ''; }
+function reset() { if (W) W.clear(); s = createFlight(from); acc = slow = dead = 0; $('warn').className = $('place').className = ''; }
 
 // ---- 畫質：跑不動就先降解析度，再關陰影與毛髮層數 ----
 const MODES = ['auto', 'fast', 'fine'], MODE = { auto: '自動', fast: '流暢優先', fine: '精緻優先' }; let mode = store.get('glide-quality', 'auto'); if (!MODES.includes(mode)) mode = 'auto';
@@ -125,9 +134,9 @@ const how = () => touch ? '<li><b>滑動</b>：控制方向</li><li>右下角三
 const VIEW = {
   load: () => '<h1>飛鼠衝峽谷</h1><p id="load" role="status">正在載入峽谷</p><div class="bar"><i id="lb"></i></div>',
   fail: () => '<h2>這台裝置開不了</h2><p>這款遊戲需要瀏覽器的 3D 功能（WebGL 2）。請更新瀏覽器，或重新整理再試一次。</p><a class="go" href="../">玩其他小遊戲</a>',
-  start: () => `<h1>飛鼠衝峽谷</h1><ul class="how">${how()}</ul>${best() ? `<p>你的紀錄：${best().toLocaleString()} 分</p>` : ''}<button class="go" data-do="play">起飛</button>${opts()}`,
+  start: () => `<h1>飛鼠衝峽谷</h1><ul class="how">${how()}</ul>${best() ? `<p>你的紀錄：${best().toLocaleString()} 分</p>` : ''}<p class="pick" id="pk">從哪座山出發</p><div class="hills" role="group" aria-labelledby="pk">${SCENES.map((q, i) => `<button data-do="hill" data-i="${i}" aria-pressed="${i === from}">${q.name}</button>`).join('')}</div><button class="go" data-do="play">起飛</button>${opts()}`,
   pause: () => `<h2>暫停中</h2><button class="go" data-do="resume">繼續飛</button>${opts()}`,
-  end: () => `<h2>${s.record ? '新紀錄' : '撞上了'}</h2><p class="n">${score(s).toLocaleString()}</p><p>飛了 ${Math.round(s.dist).toLocaleString()} 公尺，最高時速 ${Math.round(s.top * 3.6)} 公里。擦身 ${s.near} 次，躲過熊鷹 ${s.dodged} 次，撞碎 ${s.smash} 個障礙。</p>${s.record ? '' : `<p>你的紀錄：${best().toLocaleString()} 分</p>`}<button class="go" data-do="play">馬上再飛</button><button class="go alt" data-do="share">分享成績</button><p id="shared" role="status"></p>`
+  end: () => `<h2>${s.record ? '新紀錄' : '撞在' + SCENES[sceneAt(s, s.dist)].name}</h2><p class="n">${score(s).toLocaleString()}</p><p>飛了 ${Math.round(s.dist).toLocaleString()} 公尺，最高時速 ${Math.round(s.top * 3.6)} 公里。擦身 ${s.near} 次，躲過狩獵者 ${s.dodged} 次，撞碎 ${s.smash} 個障礙。</p>${s.record ? '' : `<p>你的紀錄：${best().toLocaleString()} 分</p>`}<button class="go" data-do="play">馬上再飛</button><button class="go alt" data-do="share">分享成績</button><p id="shared" role="status"></p>`
 };
 let now = ''; function panel(v = '') { now = v; $('over').hidden = !v; $('over').innerHTML = v ? `<div class="box">${VIEW[v]()}</div>` : ''; stage.classList.toggle('playing', !v); }
 function finish() { const p = score(s); s.record = p > best(); if (s.record) store.set('glide-best', p); track('game_end', { game: 'glide', score: p }); panel('end'); const b = $('over').querySelector('button'); if (b) b.focus({ preventScroll: true }); }
@@ -135,14 +144,15 @@ function pause() { paused = true; keys.clear(); if (snd.c) snd.c.suspend(); pane
 function resume() { paused = false; grab = null; if (snd.c) snd.c.resume(); panel(); }
 $('over').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  ({ play() { snd.init(); reset(); demo = paused = false; live = true; grab = null; panel(); b.blur(); track('game_start', { game: 'glide' }); }, resume,
+  ({ play() { snd.init(); reset(); demo = paused = false; live = true; grab = null; panel(); place(); b.blur(); track('game_start', { game: 'glide' }); }, resume,
     sound() { snd.on = !snd.on; store.set('glide-sound', snd.on); if (snd.on) snd.init(); if (snd.out) snd.out.gain.value = snd.on ? .7 : 0; if (paused && snd.c) snd.c.suspend(); panel(now); },
     quality() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; store.set('glide-quality', mode); if (mode === 'auto') store.set('glide-auto', 9); W.setQuality(wanted()); settle = 30; panel(now); if (paused) W.draw(s, 0, 0, { dead, calm }); },
-    share: () => shareGame('/games/glide/', `我在「飛鼠衝峽谷」飛了 ${Math.round(s.dist)} 公尺，拿到 ${score(s)} 分，最高時速 ${Math.round(s.top * 3.6)} 公里。`, $('shared')) })[b.dataset.do]();
+    hill() { from = +b.dataset.i; store.set('glide-from', from); demo = true; reset(); panel('start'); $('over').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); },
+    share: () => shareGame('/games/glide/', `我在「飛鼠衝峽谷」從${SCENES[s.start].name}飛到${SCENES[sceneAt(s, s.dist)].name}，飛了 ${Math.round(s.dist)} 公尺，拿到 ${score(s)} 分，最高時速 ${Math.round(s.top * 3.6)} 公里。`, $('shared')) })[b.dataset.do]();
 });
 panel('load');
 try { W = await createWorld(cv, wanted(), k => { $('lb').style.transform = `scaleX(${k})`; }); W.warm(s); W.draw(s, 0, 0, { dead, calm }); } catch (e) { console.error(e); return panel('fail'); }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); live = false; hold = true; panel('fail'); });
 settle = 60; panel('start'); requestAnimationFrame(frame);
-if (location.hostname === 'localhost') window.__glide = { W, hold(v) { hold = v; }, get s() { return s; }, get demo() { return demo; }, warp(d) { reset(); s.dist = d; s.nextD = d + 60; s.nextZone = d + 90; s.nextHawk = d + 900; s.t = d / 60; }, run(sec, dt = 1 / 30) { let r = 0; for (let i = 0; i < sec / dt; i++) r = step(dt); W.S.x = s.x * .76; W.S.y = s.y * .8 + 2.75; W.draw(s, dt, dt, { dead, calm }); W.draw(s, r, dt, { dead, calm }); hud(); } }; // 只供本機測試
+if (location.hostname === 'localhost') window.__glide = { W, hold(v) { hold = v; }, get s() { return s; }, get demo() { return demo; }, warp(d, k) { if (k !== undefined) from = k; reset(); s.leg = Math.floor(d / LEG); s.dist = d; s.nextD = d + 60; s.nextZone = d + 90; s.nextHawk = d + 900; s.t = d / 60; }, run(sec, dt = 1 / 30) { let r = 0; for (let i = 0; i < sec / dt; i++) r = step(dt); W.S.x = s.x * .76; W.S.y = s.y * .8 + 2.75; W.draw(s, dt, dt, { dead, calm }); W.draw(s, r, dt, { dead, calm }); hud(); } }; // 只供本機測試
 })();

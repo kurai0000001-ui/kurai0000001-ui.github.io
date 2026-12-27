@@ -1,8 +1,16 @@
 // 飛鼠衝峽谷的規則（不含畫面，方便測試）。單位約等於公尺，玩家在 dist，往前飛。
 const HALF = 8, LOW = 1.2, TOPY = 13, BODY = .62, NEAR = 2.2, SEE = 330;
 const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
-function createFlight() {
-  return { t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 900, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, over: false };
+// 一趟旅程：四座山輪流出現，從 start 開始。各山的障礙比例依序是石柱、橫木、岩門、岩壁、落石、混合
+const LEG = 800, SCENES = [
+  { id: 'taroko', name: '太魯閣', hunter: 'eagle', mix: [.18, .3, .52, .74, .88, 1], fall: .6 },
+  { id: 'yangming', name: '陽明山', hunter: 'black', mix: [.26, .48, .54, .72, .9, 1], fall: .15 },
+  { id: 'alishan', name: '阿里山', hunter: 'owl', mix: [.42, .7, .74, .78, .84, 1], fall: .4 },
+  { id: 'yushan', name: '玉山', hunter: 'marten', mix: [.22, .34, .48, .64, .92, 1], fall: .25 }
+];
+const legAt = (s, d) => Math.max(0, Math.floor(d / LEG)), sceneAt = (s, d) => (legAt(s, d) + s.start) % 4;
+function createFlight(start = 0) {
+  return { start, leg: 0, t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 480, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, over: false };
 }
 const score = s => Math.floor(s.dist / 2) + s.bonus;
 // 點 (x, y) 離障礙表面多遠，負的代表在裡面。ahead 是障礙還有多遠，落石用
@@ -17,33 +25,34 @@ function gapTo(o, x, y, ahead = 0) {
 }
 const THICK = { pillar: 1.5, log: .8, gate: 1.2, cliff: 3, rock: 1.4 };
 const nearest = (row, x, y, ahead) => Math.min(...row.shapes.map(o => gapTo(o, x, y, ahead)));
-function makeShapes(level, at, rnd) {
+function makeShapes(level, at, rnd, m) {
   const R = (a, b) => a + rnd() * (b - a), r = rnd(), out = [];
   const pillar = () => ({ k: 'pillar', x: R(-8, 8), r: R(1, 1.7) }), log = () => ({ k: 'log', y: R(2, 12), r: R(.6, .95) });
-  if (r < .26) for (let i = 0; i < 2 + (level > .3) + (level > .7); i++) out.push(pillar());
-  else if (r < .46) { out.push(log()); if (level > .2) out.push(log()); if (level > .8) out.push(log()); }
-  else if (r < .63) out.push({ k: 'gate', x: at.x + R(-.6, .6), y: at.y + R(-.6, .6), r: R(3.6, 4.2) - level * .9 });
-  else if (r < .77) { const side = rnd() < .5 ? -1 : 1; out.push({ k: 'cliff', side, x: at.x + side * R(1.9, 3.4) }); if (level > .5) out.push(log()); }
-  else if (r < .9) for (let i = 0; i < 3 + level * 3; i++) out.push({ k: 'rock', x: R(-8, 8), y: R(2, 12), r: R(1.1, 2) });
+  if (r < m[0]) for (let i = 0; i < 2 + (level > .3) + (level > .7); i++) out.push(pillar());
+  else if (r < m[1]) { out.push(log()); if (level > .2) out.push(log()); if (level > .8) out.push(log()); }
+  else if (r < m[2]) out.push({ k: 'gate', x: at.x + R(-.6, .6), y: at.y + R(-.6, .6), r: R(3.6, 4.2) - level * .9 });
+  else if (r < m[3]) { const side = rnd() < .5 ? -1 : 1; out.push({ k: 'cliff', side, x: at.x + side * R(1.9, 3.4) }); if (level > .5) out.push(log()); }
+  else if (r < m[4]) for (let i = 0; i < 3 + level * 3; i++) out.push({ k: 'rock', x: R(-8, 8), y: R(2, 12), r: R(1.1, 2) });
   else { out.push(pillar(), log()); if (level > .4) out.push(pillar()); }
   return out;
 }
 function spawn(s, rnd) {
+  const edge = Math.round(s.nextD / LEG) * LEG; if (edge && Math.abs(s.nextD - edge) < 45) s.nextD = edge + 45; // 兩座山的交界是雲層，看不清楚，不放障礙
   const cruise = Math.min(92, 42 + s.t * .6), level = Math.min(1, s.nextD / 5000), T = Math.max(.68, 1.35 - s.nextD / 7000) + rnd() * .3;
   const from = s.safe, reach = 8.5 * T; let to, shapes, room, tries = 0;
   do { // 安全點一定飛得到，而且離石頭很近但有空隙；盡量讓「直直飛」會撞到
     to = { x: clampTo(from.x + (rnd() * 2 - 1) * reach, -6.6, 6.6), y: clampTo(from.y + (rnd() * 2 - 1) * reach * .8, 2.6, 11.4) };
-    shapes = makeShapes(level, to, rnd); tries++;
+    shapes = makeShapes(level, to, rnd, SCENES[sceneAt(s, s.nextD)].mix); tries++;
     room = nearest({ shapes }, to.x, to.y);
   } while (room < 1.65 - level * .3 || (tries < 40 && (room > 2.5 || nearest({ shapes }, from.x, from.y) > .4)));
-  const row = { d: s.nextD, shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k])), min: 99, id: Math.floor(rnd() * 1e9) };
+  const row = { d: s.nextD, scene: sceneAt(s, s.nextD), shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k])), min: 99, id: Math.floor(rnd() * 1e9) };
   s.rows.push(row); s.safe = to;
   const len = cruise * T;
   if (rnd() < .75) for (let i = 1; i <= 5; i++) { const u = i / 6, k = u * u * (3 - 2 * u), d = s.nextD - (s.lastLen || 60) * (1 - u); s.fruit.push({ d, x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }); }
   s.lastLen = len; s.nextD += len;
 }
 // 三種特技。桶滾免費但有冷卻，另外兩種要花能量
-const COST = { roll: 0, flip: 40, drill: 80 }, HAWK_WARN = 2.2, HAWK_HIT = .5;
+const COST = { roll: 0, flip: 40, drill: 80 }, HAWK_HIT = .5;
 const canTrick = (s, k) => !s.over && s.energy >= COST[k] && s.dash <= 0 && (k === 'roll' ? s.rollCd <= 0 : s.focus <= 0);
 function trick(s, k) { // 成功回傳得分，失敗回傳 0
   if (!canTrick(s, k)) return 0;
@@ -59,7 +68,7 @@ function fly(s, dt, rnd = Math.random) {
   const ev = []; s.t += dt;
   while (s.nextD < s.dist + SEE) spawn(s, rnd);
   while (s.nextZone < s.dist + SEE) { // 上升氣流和瀑布
-    const k = rnd() < .5 ? 'updraft' : 'fall'; s.zones.push({ k, d: s.nextZone, len: k === 'fall' ? 2 : 34, x: k === 'fall' ? (rnd() < .5 ? -1 : 1) * 4.8 : (rnd() * 2 - 1) * 5, w: k === 'fall' ? 3.4 : 2.8 }); s.nextZone += 260 + rnd() * 260;
+    const scene = sceneAt(s, s.nextZone), k = rnd() < SCENES[scene].fall ? 'fall' : 'updraft'; s.zones.push({ k, scene, d: s.nextZone, len: k === 'fall' ? 2 : 34, x: k === 'fall' ? (rnd() < .5 ? -1 : 1) * 4.8 : (rnd() * 2 - 1) * 5, w: k === 'fall' ? 3.4 : 2.8 }); s.nextZone += 260 + rnd() * 260;
   }
   s.roll -= dt; s.rollCd -= dt; s.trickT -= dt; s.focus -= dt; s.push = (s.push || 0) - dt;
   const cruise = Math.min(92, 42 + s.t * .6), want = cruise + (s.dash > 0 ? 45 : 0);
@@ -67,6 +76,7 @@ function fly(s, dt, rnd = Math.random) {
   s.tx = clampTo(s.tx, -HALF, HALF); s.ty = clampTo(s.ty, LOW, TOPY);
   s.vx = clampTo(s.vx + ((s.tx - s.x) * 210 - s.vx * 27) * dt, -34, 34); s.vy = clampTo(s.vy + ((s.ty - s.y) * 210 - s.vy * 27) * dt, -30, 30);
   s.x += s.vx * dt; s.y += s.vy * dt; s.dist += s.speed * dt * (s.focus > 0 ? .45 : 1);
+  if (legAt(s, s.dist) !== s.leg) { s.leg = legAt(s, s.dist); s.bonus += 200; s.energy += 20; ev.push({ e: 'scene' }); } // 飛進下一座山
   const was = s.dash; s.dash -= dt; if (was > 0 && s.dash <= 0) { s.grace = .8; ev.push({ e: 'calm' }); }
   if (s.push > 0) s.vy -= 95 * dt;
   s.lift = false;
@@ -104,20 +114,28 @@ function fly(s, dt, rnd = Math.random) {
   return ev;
 }
 function wound(s, ev) { s.streak = 0; s.speed *= .5; if (s.hurt) { s.over = true; ev.push({ e: 'over' }); } else { s.hurt = true; s.grace = 1.5; } }
-function hawkFly(s, dt, ev) { // 熊鷹先盯上你，鎖定位置後俯衝；移開或翻滾就躲得掉
-  if (!s.hawk) { if (s.dist > s.nextHawk && s.dash <= 0) { s.hawk = { t: 0, x: s.x, y: s.y, locked: false }; ev.push({ e: 'hawk' }); } return; }
+// 四種狩獵者都先盯上你，鎖定後出手；打法不同，躲法也不同。r 是出手範圍，again 是再補幾次
+const HUNTERS = {
+  eagle: { name: '熊鷹', warn: 2.2, again: 0, miss: (dx, dy) => Math.hypot(dx, dy) > 2.3 }, // 正面俯衝：往哪邊閃都行
+  black: { name: '林鵰', warn: 2, again: 0, miss: (dx, dy) => Math.abs(dy) > 2.1 }, // 張開長翅膀橫掃：要換高度
+  owl: { name: '褐林鴞', warn: 1.6, again: 1, miss: (dx, dy) => Math.hypot(dx, dy) > 2.1 }, // 安靜接近，連續撲兩次
+  marten: { name: '黃喉貂', warn: 2, again: 0, miss: dx => Math.abs(dx) > 2.4 } // 從山壁跳出來：要左右閃
+};
+function hawkFly(s, dt, ev) {
+  if (!s.hawk) { if (s.dist > s.nextHawk && s.dash <= 0) { const kind = SCENES[sceneAt(s, s.dist)].hunter; s.hawk = { kind, t: 0, x: s.x, y: s.y, side: s.x > 0 ? 1 : -1, left: HUNTERS[kind].again, warn: HUNTERS[kind].warn, locked: false }; ev.push({ e: 'hawk' }); } return; }
   const h = s.hawk, k = s.focus > 0 ? .45 : 1; h.t += dt * k;
-  if (h.t < HAWK_WARN) { h.x += (s.x - h.x) * Math.min(1, dt * 7); h.y += (s.y - h.y) * Math.min(1, dt * 7); return; }
+  if (h.t < h.warn) { h.x += (s.x - h.x) * Math.min(1, dt * 7); h.y += (s.y - h.y) * Math.min(1, dt * 7); return; }
   if (!h.locked) { h.locked = true; ev.push({ e: 'dive' }); }
-  if (h.t < HAWK_WARN + HAWK_HIT) return;
+  if (h.t < h.warn + HAWK_HIT) return;
   if (!h.done) {
-    h.done = true; const away = Math.hypot(s.x - h.x, s.y - h.y) > 2.3;
-    if (away || s.roll > 0 || s.dash > 0) { s.dodged++; s.bonus += 300; s.energy += 25; ev.push({ e: 'dodge' }); } else if (s.grace <= 0) { ev.push({ e: 'claw' }); wound(s, ev); }
+    h.done = true;
+    if (HUNTERS[h.kind].miss(s.x - h.x, s.y - h.y) || s.roll > 0 || s.dash > 0) { const last = !h.left; if (last) s.dodged++; s.bonus += last ? 300 : 100; s.energy += last ? 25 : 10; ev.push({ e: 'dodge', last }); } else if (s.grace <= 0) { h.left = 0; ev.push({ e: 'claw' }); wound(s, ev); }
   }
-  if (h.t > HAWK_WARN + HAWK_HIT + 1.4) { s.hawk = null; s.nextHawk = s.dist + 700 + (s.dist * 37 % 400); }
+  if (h.left && h.t > h.warn + HAWK_HIT + .5) { h.left--; h.t = h.warn - .85; h.locked = h.done = false; h.side = -h.side; } // 再撲一次
+  else if (h.t > h.warn + HAWK_HIT + 1.4) { s.hawk = null; s.nextHawk = s.dist + 520 + (s.dist * 37 % 300); }
 }
 function autopilot(s) { // 示範飛行與測試共用：飛向下一個安全點
   const w = s.rows.find(r => r.d + r.thick > s.dist); if (w) { s.tx = w.safe.x; s.ty = w.safe.y; }
-  if (s.hawk && s.hawk.locked && !s.hawk.done && s.hawk.t > HAWK_WARN + .2) trick(s, 'roll');
+  if (s.hawk && s.hawk.locked && !s.hawk.done && s.hawk.t > s.hawk.warn + .2) trick(s, 'roll');
 }
-if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, gapTo, HALF, LOW, TOPY };
+if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, HUNTERS, sceneAt, gapTo, HALF, LOW, TOPY };

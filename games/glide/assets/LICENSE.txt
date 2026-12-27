@@ -1,2 +1,4 @@
-岩石、苔蘚、樹皮、天空：Poly Haven（https://polyhaven.com），CC0，經由 npm 套件 aframe-enviropacks 取得後縮小與調整。
-植物、熊鷹翅膀與 models.js：依同一批 CC0 素材處理或由程式產生。
+岩石、苔蘚、草地、樹皮、天空：Poly Haven（https://polyhaven.com），CC0。
+雪地：ambientCG（https://ambientcg.com），CC0。
+以上經由 npm 套件 aframe-enviropacks 取得後縮小與調整。
+植物、翅膀與 models.js：依同一批 CC0 素材處理或由程式產生。
