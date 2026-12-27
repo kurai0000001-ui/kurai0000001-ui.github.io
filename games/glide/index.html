@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>飛鼠衝峽谷｜3D 高速飛行小遊戲，免費線上玩</title>
-<meta name="claude:search" content="3D 高速飛行閃躲遊戲。玩家控制一隻白面鼯鼠，依序飛過太魯閣峽谷、陽明山芒草與硫磺噴氣孔、阿里山紅檜巨木林和玉山雲海，用三種空中特技躲開熊鷹、林鵰、褐林鴞和黃喉貂。寫實風格，類似無盡飛行跑酷。">
-<meta name="description" content="操控台灣飛鼠飛過太魯閣、陽明山、阿里山和玉山，用空中特技躲開熊鷹、林鵰、褐林鴞、黃喉貂。3D 寫實畫面，手機電腦都能玩，免下載、免註冊。">
+<meta name="claude:search" content="3D 高速飛行閃躲遊戲。玩家控制一隻白面鼯鼠，依序飛過太魯閣、陽明山、阿里山、玉山、雪山、大霸尖山和合歡山，用三種空中特技躲開熊鷹、林鵰、褐林鴞和黃喉貂。有四季變化、每日挑戰和圖鑑。寫實風格，類似無盡飛行跑酷。">
+<meta name="description" content="操控台灣飛鼠飛過太魯閣、阿里山、玉山、雪山等七座山，用空中特技躲開熊鷹、林鵰、褐林鴞、黃喉貂。有四季和每日挑戰，手機電腦都能玩，免下載、免註冊。">
 <link rel="canonical" href="https://kurai0000001-ui.github.io/games/glide/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="台灣小算盤">
 <meta property="og:title" content="飛鼠衝峽谷｜3D 高速飛行小遊戲">
-<meta property="og:description" content="操控台灣飛鼠飛過太魯閣、陽明山、阿里山和玉山，用空中特技躲開本土狩獵者。">
+<meta property="og:description" content="操控台灣飛鼠飛過七座山，用空中特技躲開本土狩獵者。每天還有一條所有人都一樣的挑戰路線。">
 <meta property="og:url" content="https://kurai0000001-ui.github.io/games/glide/">
 <meta property="og:image" content="https://kurai0000001-ui.github.io/games/glide/cover.jpg">
 <meta property="og:image:width" content="1200">
@@ -45,21 +45,28 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 #warn small{display:block;font-size:.72em;color:#fff}
 #place{position:absolute;left:0;right:0;top:27%;margin:0;text-align:center;opacity:0}#place b{font-size:clamp(46px,11vw,92px);letter-spacing:.08em;line-height:1.15}#place span{font-size:clamp(18px,3.6vw,26px)}#place.on{animation:pl 3s}@keyframes pl{0%{opacity:0;transform:translateY(14px)}14%,70%{opacity:1;transform:none}100%{opacity:0}}
 .pick{font-weight:700;margin:10px 0 4px!important}.rules table{width:100%;border-collapse:collapse}.rules th,.rules td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #c3d2ce}.rules a{color:var(--teal)}
-@media(max-width:360px){.hills button{font-size:14px!important}}
+@media(max-width:360px){.hills button{font-size:14px!important}.skills{gap:6px!important;right:10px!important}.sk{width:66px!important;height:66px!important;font-size:15px!important}#drill{width:80px!important;height:80px!important}#hold{left:8px!important}}
 .hills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hills button{min-height:48px;border:2px solid #b9cbc7;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:16px;padding:0}.hills [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 #hold{position:absolute;left:12px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#0a1a1fa6;opacity:0;pointer-events:none}.playing #hold{opacity:1;pointer-events:auto}#hold i{display:inline-block;width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .how{list-style:none;margin:0;padding:0}.how li{margin:2px 0}.bar{height:12px;border-radius:6px;background:#dbe7e4;overflow:hidden;margin:12px 0 6px}.bar i{background:var(--hot)}.opts{display:flex;flex-wrap:wrap;gap:0 22px}a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
 #flash{position:absolute;inset:0;background:#e3260f;opacity:0;pointer-events:none}#flash.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:.75}}
 .playing.hurt::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px #d3200cb8}
-.over{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:18px max(18px,6vw);overflow:auto}
+.over{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:18px max(18px,6vw);overflow:auto}
 .box{background:#fff;color:var(--ink);border-radius:20px;padding:20px 24px;width:min(100%,400px);margin:auto 0}
 .box h1,.box h2{font-size:clamp(36px,9vw,52px);line-height:1.08;font-weight:900;margin:0 0 8px}
 .box p{margin:6px 0}.box .n{font-size:64px;line-height:1.05;font-weight:900;color:var(--hot)}
 .go{display:block;width:100%;min-height:56px;border:0;border-radius:12px;background:var(--hot);color:#fff;font-size:22px;font-weight:900;margin:12px 0 0}
 .go.alt{background:#dbe7e4;color:var(--ink)}.go:focus-visible{outline-color:var(--ink)}
 .snd{border:0;background:none;text-decoration:underline;min-height:44px;padding:0;margin-top:4px}
-@media(max-width:600px){.over{align-items:flex-end}.box{margin:auto auto 0}}
+@media(max-width:600px){.box{margin:auto auto 0}}
 .rules h2{font-weight:900}.foot a{color:var(--teal)}
+#teach{position:absolute;left:0;right:0;top:58px;text-align:center;text-shadow:0 2px 6px #000a;pointer-events:none}#teach p{margin:0}#ask{font-size:clamp(32px,8vw,56px);font-weight:900;line-height:1.2}#why{font-size:clamp(17px,3.6vw,22px);font-weight:700;padding:0 16px}#step{font-size:16px;font-weight:700}
+#skip{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 18px;border:2px solid #fff9;border-radius:22px;background:#0a1a1fa6;color:#fff;font-weight:700}.stage:not(.playing) #teach{display:none}
+.sk.hint{border-color:#ffd36b;box-shadow:0 0 0 7px #ffd36b8c;animation:rd .4s infinite alternate}
+.go.day{background:var(--teal);font-size:20px;line-height:1.3;padding:8px 10px}.go.day small{display:block;font-size:15px;font-weight:500}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #c3d2ce}.box h3{font-size:20px;margin:14px 0 4px}.list b{font-size:19px}.list p{margin:0;font-size:16px;line-height:1.5}.pic{flex:0 0 96px;height:96px;border-radius:12px;background:url(dex.webp) 0 0/700% 100%}.pic.dark{filter:grayscale(1) brightness(.35)}
+.use{min-height:44px;margin-top:6px;padding:0 16px;border:2px solid var(--teal);border-radius:10px;background:#fff;color:var(--teal);font-weight:700}.use[aria-pressed=true]{background:var(--teal);color:#fff}.won{font-weight:900;color:var(--teal)}
+@media(max-width:600px){.box.start .go{margin-top:8px}.box.start{padding:14px 16px}.box.start h1{font-size:34px}}
 </style>
 </head>
 <body>
@@ -67,6 +74,7 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <canvas id="cv" role="img" aria-label="飛鼠在 3D 峽谷裡飛行"></canvas>
 <div id="flash"></div>
 <div class="hud"><div class="l"><b id="pts">0</b><small>分</small></div><div class="r"><b id="kmh">0</b><small>公里／時</small></div><div class="en"><i id="bar"></i></div><p id="warn" role="status"></p><p id="place"></p><p id="pop"></p></div>
+<div id="teach" hidden><small id="step"></small><p id="ask" role="status"></p><p id="why"></p><button id="skip">跳過教學</button></div>
 <button id="hold" aria-label="暫停"><i></i></button>
 <div class="skills"><button class="sk" id="roll"><span>桶滾</span></button><button class="sk" id="flip"><span>後空翻</span><small>40</small></button><button class="sk" id="drill"><span>螺旋鑽</span><small>80</small></button></div>
 <div class="over" id="over"></div>
@@ -76,27 +84,39 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <ul><li>電腦：移動滑鼠控制方向，也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，右下角三顆按鈕是特技。</li><li>貼著石頭飛過去叫「擦身」，越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身、吃光點、乘上升氣流和穿過瀑布都會集能量。</li><li>撞到第一次會受傷，用螺旋鑽就能恢復。受傷時再撞一次就結束。</li></ul>
 <h2>三種空中特技</h2>
 <ul><li>桶滾（右鍵或 Q）：不花能量，翻滾時撞到石頭只會彈開，也躲得過所有狩獵者。</li><li>後空翻（滾輪或 E）：花 40 能量，前進速度變慢約 2.6 秒，擦身分數加倍。</li><li>螺旋鑽（左鍵或空白鍵）：花 80 能量，2.3 秒內撞碎所有障礙。</li><li>6 秒內接不同的特技，分數會越疊越高。</li></ul>
-<h2>四座山與四種狩獵者</h2>
+<h2>每日挑戰</h2>
+<p>每天一條路線，出發的山、障礙和瀑布的位置對所有人都一樣，台灣時間半夜 12 點換新。飛完可以把分數傳給朋友，請他飛同一條。</p>
+<h2>七座山與四種狩獵者</h2>
 <p>每飛 800 公尺會穿過一片雲，進到下一座山，並加 200 分。起飛前可以選從哪座山出發。</p>
 <table><tr><th>場景</th><th>狩獵者</th><th>怎麼躲</th></tr>
 <tr><td>太魯閣：大理石峽谷、溪水與瀑布</td><td>熊鷹，正面俯衝</td><td>離開紅圈</td></tr>
 <tr><td>陽明山：芒草、硫磺噴氣孔、火山錐</td><td>林鵰，張翅橫掃</td><td>換高度</td></tr>
 <tr><td>阿里山：月夜、紅檜巨木、雲海</td><td>褐林鴞，連撲兩次</td><td>離開紅圈，再閃一次</td></tr>
-<tr><td>玉山：主峰、積雪、冷杉、雲海</td><td>黃喉貂，從山壁跳出</td><td>左右閃</td></tr></table>
+<tr><td>玉山：主峰、積雪、冷杉、雲海</td><td>黃喉貂，從山壁跳出</td><td>左右閃</td></tr>
+<tr><td>雪山：冷杉黑森林、圈谷</td><td>黃喉貂和褐林鴞</td><td>看警告決定</td></tr>
+<tr><td>大霸尖山：層層砂岩、酒桶般的孤峰、雲海</td><td>熊鷹和黃喉貂</td><td>看警告決定</td></tr>
+<tr><td>合歡山：玉山箭竹草原、高山杜鵑</td><td>林鵰和熊鷹</td><td>看警告決定</td></tr></table>
+<h2>四季</h2>
+<p>季節預設跟著台灣現在的月份，也可以自己選。季節只改變風景，不影響難度。</p>
+<ul><li>春：阿里山櫻花、合歡山高山杜鵑。</li><li>夏：阿里山螢火蟲、高山草坡轉綠。</li><li>秋：陽明山芒花。</li><li>冬：玉山、雪山、大霸尖山和合歡山積雪、下雪。</li></ul>
+<h2>圖鑑與三種飛鼠</h2>
+<p>成功躲過一種狩獵者，牠就會進到圖鑑。收集 2 種可以換成大赤鼯鼠，收集 4 種可以換成小鼯鼠。三種飛鼠只有外觀不同，分數才公平。紀錄存在這台裝置的瀏覽器裡。</p>
 <h2>畫面會卡怎麼辦</h2>
 <p>畫質預設是自動，跑不動時會自己降低。也可以在開始或暫停畫面，把畫質改成「流暢優先」。</p>
 <h2>這些動物真的會吃飛鼠嗎</h2>
 <p>會，四種都有紀錄。熊鷹的主要獵物包括飛鼠。褐林鴞在繁殖期帶回巢的獵物，以大赤鼯鼠和白面鼯鼠最常見。研究人員在宜蘭福山拍到林鵰帶飛鼠回巢。玉山塔塔加的黃喉貂調查，也記錄到白面鼯鼠。</p>
 <p>場景是依各地特色重新創作，不是實際地形，動物出現的地點也經過安排。參考資料：<a href="https://news.pts.org.tw/article/775724">公視新聞網（熊鷹）</a>、<a href="https://www.e-info.org.tw/node/59002">環境資訊中心（褐林鴞）</a>、<a href="https://sa.ylib.com/MagArticle.aspx?Unit=columns&amp;id=4229">科學人（林鵰）</a>、<a href="https://taiwan.md/nature/%E9%BB%83%E5%96%89%E8%B2%82/">Taiwan.md（黃喉貂）</a>。</p>
+<h2>風景和花期有根據嗎</h2>
+<p>阿里山花季大約是每年 3 月中到 4 月中，合歡山的高山杜鵑大約 4 到 6 月，陽明山的芒草以 11 月最盛。大霸尖山海拔 3,492 公尺，山體由砂岩和頁岩層層相疊，外形像酒桶。音樂和蟲鳴鳥叫都是用程式合成的，不是現場錄音。參考資料：<a href="https://www.moa.gov.tw/ws.php?id=2509305">農業部（阿里山花季）</a>、<a href="https://news.ltn.com.tw/news/Nantou/breakingnews/5422769">自由時報（高山杜鵑）</a>、<a href="https://smiletaiwan.cw.com.tw/article/8651">微笑台灣（芒草）</a>、<a href="https://www.ctbcmuseum.com/zh_TW/learning-ground?detail=39">ctbcmuseum.com（大霸尖山）</a>、<a href="https://hehuanline.forest.gov.tw/basic/?node=10198">林業及自然保育署（合歡山）</a>。</p>
 <h2>飛鼠真的會飛嗎</h2>
-<p>飛鼠是張開身體兩側的飛膜滑翔，不是真的飛行。主角參考的是台灣特有亞種白面鼯鼠，中高海拔的森林比較常見。</p>
+<p>飛鼠是張開身體兩側的飛膜滑翔，不是真的飛行。台灣有三種：大赤鼯鼠、白面鼯鼠和小鼯鼠，遊戲裡都有。參考資料：<a href="https://teia.tw/archives/natural_valley_star/am2018-03-02">台灣環境資訊協會（大赤鼯鼠）</a>、<a href="https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&amp;sms=72544237BBE4C5F6&amp;s=6E7F099D726BE72C">臺北市立動物園</a>、<a href="https://taieol.tw/pages/75655">台灣生命大百科（小鼯鼠）</a>。</p>
 </div>
 <footer class="foot"><a href="../change/">夜市找零王</a> <a href="../boom/">終極密碼鞭炮版</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
 <script src="../common.js"></script>
 <script src="../lib/three-0.160.1.min.js"></script>
-<script src="engine.js?v=2"></script>
-<script src="models.js?v=2"></script>
-<script src="world.js?v=2"></script>
-<script src="view.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="models.js?v=3"></script>
+<script src="world.js?v=3"></script>
+<script src="view.js?v=3"></script>
 </body>
 </html>

@@ -1,6 +1,16 @@
 // 飛鼠衝峽谷的操作、聲音與流程。畫面在 world.js，規則在 engine.js。
 (async () => {
 const $ = id => document.getElementById(id), stage = document.querySelector('.stage'), cv = $('cv'), touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 每座山的曲子：root 主音、scale 五聲音階、bass 四小節低音、tune 旋律（數字是音階第幾音，. 是休止）
+const SONG = [
+  { bpm: 138, root: 55, scale: [0, 3, 5, 7, 10], bass: [0, -4, 3, -2], drum: 'x...s...x..xs...', hat: 8000, lead: 'flute', tune: ['5..7.8..7.5.4...', '8..7.5..4.5.....'], bed: { stream: .16 }, calls: ['bird', 'whistle', 'bird'] }, // 太魯閣：笛與溪水
+  { bpm: 132, root: 49, scale: [0, 2, 4, 7, 9], bass: [0, 5, -3, 0], drum: 'x..wx..wx.w.s..w', hat: 6500, lead: 'pluck', tune: ['5.57.98.7.5.4.5.', '7.79.a9.8.7.5...'], bed: { gust: .1, stream: .06 }, calls: ['vent', 'bird', 'insect'] }, // 陽明山：撥弦與噴氣
+  { bpm: 124, root: 46.25, scale: [0, 3, 5, 7, 10], bass: [0, 0, -4, -2], drum: 'x.....o.x...o...', hat: 9000, lead: 'bell', tune: ['5...8...7...4...', '9...7...8.....5.'], bed: { crick: .3 }, calls: ['owl', 'insect', 'frog', 'insect'] }, // 阿里山：夜裡的鐘聲與蟲鳴
+  { bpm: 144, root: 58.27, scale: [0, 2, 4, 7, 9], bass: [0, -3, 5, 7], drum: 'x.xos.x.x.xos.oo', hat: 7000, lead: 'flute', tune: ['5.7.9...a.9.7...', 'c...a.9.7.9.....'], bed: { gust: .22 }, calls: ['whistle', 'bird'] }, // 玉山：大鼓與高笛
+  { bpm: 128, root: 51.91, scale: [0, 2, 3, 7, 8], bass: [0, -4, 0, -5], drum: 'o...s..oo...s...', hat: 9500, lead: 'bell', tune: ['7..8..7...5.....', '9..8..7..5..3...'], bed: { gust: .28 }, calls: ['whistle'] }, // 雪山：冷冽的鐘聲與風
+  { bpm: 148, root: 43.65, scale: [0, 3, 5, 7, 10], bass: [0, 3, -2, 0], drum: 'xoxxs.oxxoxxs.oo', hat: 6000, lead: 'reed', tune: ['5.55.7..8.88.7..', 'a.a8.7..5.5.3...'], bed: { gust: .2 }, calls: ['bird'] }, // 大霸尖山：密集戰鼓
+  { bpm: 136, root: 65.41, scale: [0, 2, 4, 7, 9], bass: [0, 5, 7, 0], drum: 'x..ws..wx.wws...', hat: 8500, lead: 'pluck', tune: ['7.9.7.5.4.5.7...', 'a.9.7.9.5.7.4...'], bed: { gust: .1, crick: .05 }, calls: ['bird', 'bird', 'whistle'] } // 合歡山：輕快撥弦與鳥叫
+];
 const snd = {
   on: store.get('glide-sound', true), c: null,
   init() {
@@ -10,22 +20,42 @@ const snd = {
       this.out = c.createGain(); this.out.gain.value = .7; const cp = c.createDynamicsCompressor(); this.out.connect(cp).connect(c.destination);
       const w = c.createBufferSource(); w.buffer = b; w.loop = true; this.wf = c.createBiquadFilter(); this.wf.type = 'bandpass'; this.wf.Q.value = .6; this.wg = c.createGain(); this.wg.gain.value = 0; w.connect(this.wf).connect(this.wg).connect(this.out); w.start();
       this.mus = c.createGain(); this.mus.gain.value = 0; this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 900; this.mus.connect(this.out); this.lp.connect(this.mus);
-      this.beat = 0; this.next = c.currentTime + .1; setInterval(() => this.play(), 30);
+      this.bed(); this.beat = 0; this.next = c.currentTime + .1; setInterval(() => this.play(), 30);
     } catch (e) { this.on = false; }
   },
   osc(type, f, f2, t, len, vol, to) { const c = this.c, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len); },
   hiss(f, f2, t, len, vol, to, q = 1) { const c = this.c, s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(); s.buffer = this.noise; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b).connect(g).connect(to); s.start(t, Math.random()); s.stop(t + len); },
+  // 各種樂器。撥弦像月琴、笛子帶氣音、鐘聲空靈、簧片粗獷
+  voice(kind, f, t, len, vol) {
+    const m = this.mus;
+    if (kind === 'pluck') { this.osc('triangle', f, f, t, len * 1.3, vol * 1.5, m); this.osc('sawtooth', f * 2.003, f * 2, t, len * .4, vol * .35, this.lp); }
+    if (kind === 'flute') { this.osc('sine', f * .985, f, t, len * 2.4, vol * 1.5, m); this.osc('triangle', f * 2, f * 2, t, len, vol * .25, m); this.hiss(f * 2, f * 2, t, len * .7, vol * .8, m, 8); }
+    if (kind === 'bell') { this.osc('sine', f, f, t, len * 4, vol, m); this.osc('sine', f * 2.76, f * 2.76, t, len * 1.6, vol * .35, m); }
+    if (kind === 'reed') this.osc('square', f * .97, f, t, len * 1.1, vol * .55, this.lp);
+  },
   play() {
     if (!this.c || !live) return; if (this.next < this.c.currentTime) this.next = this.c.currentTime + .03;
     while (this.next < this.c.currentTime + .12) {
-      const i = this.beat++ % 64, t = this.next, bar = i >> 4, root = [55, 43.65, 65.41, 49][bar], n = i % 16, hz = k => root * 2 ** (k / 12), hot = s.dash > 0 || s.streak > 2;
-      if (n % 4 === 0) this.osc('sine', 150, 42, t, .22, .75, this.mus); if (n % 8 === 4) this.hiss(1900, 1300, t, .16, .5, this.mus);
-      if (n % 2) this.hiss(8000, 8000, t, .04, .2, this.mus, 2); this.osc('sawtooth', hz(n % 8 === 6 ? 12 : n % 8 === 3 ? 7 : 0) * (n % 4 === 2 ? 2 : 1), hz(0), t, .13, .26, this.lp);
-      if (hot || bar % 2) this.osc('square', hz([24, 31, 36, 27, 34, 39, 36, 31][n % 8]), hz([24, 31, 36, 27, 34, 39, 36, 31][n % 8]), t, .11, hot ? .075 : .04, this.mus);
-      this.next += 60 / (138 + Math.min(24, s.t * .25)) / 4;
+      const q = SONG[sceneAt(s, s.dist)], i = this.beat++ % 64, t = this.next, bar = i >> 4, n = i % 16, root = q.root * 2 ** (q.bass[bar] / 12), hot = s.dash > 0 || s.streak > 2, drum = q.drum[n], hz = d => q.root * 2 ** ((q.scale[(d % 5 + 5) % 5] + Math.floor(d / 5) * 12) / 12) * 4;
+      if (drum === 'x') this.osc('sine', 150, 42, t, .22, .75, this.mus); if (drum === 'o') this.osc('sine', 210, 90, t, .3, .5, this.mus); if (drum === 's') this.hiss(1900, 1300, t, .16, .5, this.mus); if (drum === 'w') this.osc('triangle', 820, 640, t, .06, .3, this.mus);
+      if (n % 2) this.hiss(q.hat, q.hat, t, .04, .16, this.mus, 2); this.osc('sawtooth', root * (n % 4 === 2 ? 2 : 1), root, t, .13, .25, this.lp);
+      const line = q.tune[bar % 2 && i > 31 ? 1 : 0], d = parseInt(line[n], 36); if (!isNaN(d)) this.voice(q.lead, hz(d + (bar === 3 ? 1 : 0)), t, .2, .085); if (hot && n % 2 === 0) this.voice(q.lead, hz(5 + [0, 2, 4, 3, 5, 4, 2, 1][n / 2]), t, .12, .06);
+      this.next += 60 / (q.bpm + Math.min(20, s.t * .2)) / 4;
     }
+    this.around();
   },
-  tick() { if (!this.c) return; const t = this.c.currentTime, k = live ? s.speed / 90 : 0; this.wg.gain.setTargetAtTime(k * k * .34, t, .1); this.wf.frequency.setTargetAtTime(300 + k * 900, t, .1); this.mus.gain.setTargetAtTime(live ? .34 : 0, t, .15); this.lp.frequency.setTargetAtTime(s.focus > 0 ? 260 : s.dash > 0 ? 4200 : 500 + s.t * 12 + s.streak * 190, t, .1); },
+  // 環境聲：溪水和山風是連續的，蟲鳴、鳥叫、蛙鳴、噴氣隔一陣子響一次
+  bed() { const c = this.c; this.beds = {}; for (const [k, f, q] of [['stream', 1500, .5], ['gust', 380, 1.2], ['crick', 4700, 14]]) { const w = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); w.buffer = this.noise; w.loop = true; w.playbackRate.value = k === 'gust' ? .5 : 1; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; w.connect(b).connect(g).connect(this.out); w.start(0, Math.random()); this.beds[k] = g; } this.call = 0; },
+  around() {
+    const t = this.c.currentTime, q = SONG[sceneAt(s, s.dist)]; if (t < this.call) return; this.call = t + 1.1 + Math.random() * 1.8; const k = q.calls[Math.floor(Math.random() * q.calls.length)], o = this.out, v = .05;
+    if (k === 'bird') { const f = 2600 + Math.random() * 900, m = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < m; i++) this.osc('sine', f * (1 + i * .09), f * (i % 2 ? 1.25 : .86), t + i * .16, .13, v, o); }
+    if (k === 'whistle') [2100, 2650, 1900].forEach((f, i) => this.osc('sine', f, f * (i === 2 ? .8 : 1.04), t + i * .22, i === 2 ? .4 : .18, v, o)); // 三音節的山鳥
+    if (k === 'insect') for (let i = 0; i < 12; i++) this.osc('sine', 4300, 4250, t + i * .045, .03, v * .7, o);
+    if (k === 'owl') [0, .42].forEach((a, i) => this.osc('sine', i ? 330 : 370, i ? 290 : 350, t + a, i ? .6 : .26, v * 2, o));
+    if (k === 'frog') for (let i = 0; i < 4; i++) this.osc('triangle', 980, 760, t + i * .1, .07, v, o);
+    if (k === 'vent') this.hiss(3200, 2200, t, 1.4, .16, o, .6);
+  },
+  tick() { if (!this.c) return; const t = this.c.currentTime, k = live ? s.speed / 90 : 0; this.wg.gain.setTargetAtTime(k * k * .34, t, .1); this.wf.frequency.setTargetAtTime(300 + k * 900, t, .1); this.mus.gain.setTargetAtTime(live ? .34 : 0, t, .15); this.lp.frequency.setTargetAtTime(s.focus > 0 ? 260 : s.dash > 0 ? 4200 : 500 + s.t * 12 + s.streak * 190, t, .1); const b = live ? SONG[sceneAt(s, s.dist)].bed : {}; for (const k in this.beds) this.beds[k].gain.setTargetAtTime(b[k] || 0, t, .8); },
   fx(k, v = 0) {
     if (!this.c || !this.on) return; const t = this.c.currentTime, o = this.out;
     if (k === 'roll') this.hiss(500, 2600, t, .4, .9, o, 1.2); if (k === 'deflect') { this.osc('square', 210, 90, t, .16, .3, o); this.hiss(2400, 500, t, .25, .9, o); }
@@ -40,12 +70,17 @@ const snd = {
 
 // ---- 遊戲狀態 ----
 const PLACE = [
-  { h: '大理石峽谷', w: '熊鷹會正面俯衝，往旁邊閃開' },
-  { h: '芒草與硫磺噴氣孔', w: '林鵰會橫掃過來，換個高度' },
-  { h: '紅檜巨木與雲海', w: '褐林鴞會連續撲兩次' },
-  { h: '海拔 3,952 公尺', w: '黃喉貂會從山壁撲來，左右閃開' }
-];
-let from = store.get('glide-from', 0); if (![0, 1, 2, 3].includes(from)) from = 0;
+  { h: '大理石峽谷' },
+  { h: '芒草與硫磺噴氣孔' },
+  { h: '紅檜巨木與雲海' },
+  { h: '海拔 3,952 公尺' },
+  { h: '冷杉黑森林' }, { h: '世紀奇峰' }, { h: '箭竹草原' }
+], DODGE = { eagle: '往旁邊閃開', black: '換個高度', owl: '會連續撲兩次', marten: '左右閃開' }, SEASON_H = { '0-2': '櫻花盛開', '0-6': '高山杜鵑盛開', '1-2': '螢火蟲之夜', '2-1': '芒花盛開', '3-3': '雪季', '3-4': '雪季', '3-5': '雪季', '3-6': '雪季' };
+let from = store.get('glide-from', 0); if (!SCENES[from]) from = 0;
+// 圖鑑：每種狩獵者躲過幾次；飛鼠依收集種數解鎖
+const dex = store.get('glide-dex', {}), found = () => Object.keys(HUNTERS).filter(k => dex[k] > 0).length, open = i => found() >= SQUIRRELS[i].need; let mine = store.get('glide-mine', 0); if (!SQUIRRELS[mine] || !open(mine)) mine = 0;
+let picked = store.get('glide-season', -1), daily = null, lesson = false, rA, rB, gained = [], lastMode = 'play'; if (![0, 1, 2, 3].includes(picked)) picked = -1;
+const season = () => daily || picked < 0 ? seasonOf(daily || taiwanDay()) : picked, dayStart = day => Math.floor(seeded('山' + day)() * SCENES.length), dayText = day => `${+day.slice(5, 7)}/${+day.slice(8)}`, dayBest = day => { const v = store.get('glide-daily', {}); return v.day === day ? v.best : 0; };
 let s = createFlight(from), W = null, live = false, demo = true, paused = false, last = 0, acc = 0, slow = 0, dead = 0;
 const buzz = v => { if (navigator.vibrate) try { navigator.vibrate(v); } catch (e) {} };
 const pop = (t, big) => { const p = $('pop'); p.textContent = t; p.className = ''; void p.offsetWidth; p.className = big ? 'go2 big' : 'go2'; };
@@ -61,19 +96,19 @@ function events(ev) {
     if (e.e === 'scene') { place(); snd.fx('ready'); }
     if (e.e === 'near') { pop(`${e.close ? '超驚險' : '擦身'} +${e.add}${e.flair ? '　特技加倍' : ''}${s.streak > 1 ? `　連續 ${s.streak}` : ''}`, e.close); snd.fx('near', s.streak); if (e.close) { slow = .1; shake(.22); buzz(15); } }
     if (e.e === 'fruit') snd.fx('fruit');
-    if (e.e === 'ready') { snd.fx('ready'); pop('可以鑽石頭了'); }
+    if (e.e === 'ready' && !lesson) { snd.fx('ready'); pop('可以鑽石頭了'); }
     if (e.e === 'smash') { snd.fx('smash'); pop('撞碎 +80'); buzz(30); }
     if (e.e === 'deflect') { snd.fx('deflect'); pop('翻滾彈開 +60'); buzz(25); }
     if (e.e === 'updraft') { snd.fx('updraft'); pop('上升氣流，能量增加'); }
     if (e.e === 'fall') { snd.fx('fall'); pop('穿過瀑布 +150', true); buzz(30); }
-    if (e.e === 'hawk') { snd.fx('hawk'); $('warn').innerHTML = `${HUNTERS[s.hawk.kind].name}盯上你了<small>${PLACE[sceneAt(s, s.dist)].w.split('，').pop()}</small>`; $('warn').className = 'on'; buzz([30, 60, 30]); }
+    if (e.e === 'hawk') { snd.fx('hawk'); $('warn').innerHTML = `${HUNTERS[s.hawk.kind].name}盯上你了<small>${DODGE[s.hawk.kind]}</small>`; $('warn').className = 'on'; buzz([30, 60, 30]); }
     if (e.e === 'dive') { snd.fx('dive'); $('warn').textContent = { black: '換高度！', marten: '左右閃！' }[s.hawk.kind] || '快閃開！'; $('warn').className = 'on now'; buzz(60); }
-    if (e.e === 'dodge') { snd.fx('dodge'); if (e.last) pop(`躲過${HUNTERS[s.hawk.kind].name} +300`, true); else pop('還會再撲一次'); shake(.4); }
+    if (e.e === 'dodge') { snd.fx('dodge'); if (e.last) { const k = s.hawk.kind, a = found(); dex[k] = (dex[k] || 0) + 1; store.set('glide-dex', dex); const b = found(), sq = SQUIRRELS.find(q => q.need > a && q.need <= b); if (sq) { gained.push(sq); pop(`解鎖${sq.name}`, true); snd.fx('ready'); } else pop(b > a ? `圖鑑新增：${HUNTERS[k].name}` : `躲過${HUNTERS[k].name} +300`, true); } else pop('還會再撲一次'); shake(.4); }
     if (e.e === 'hit' || e.e === 'claw') { snd.fx('hit'); slow = .3; shake(1); hurtFlash(); buzz([80, 40, 80]); if (!s.over) pop(e.e === 'claw' ? `被${HUNTERS[s.hawk.kind].name}抓傷，螺旋鑽可以恢復` : '受傷了，螺旋鑽可以恢復'); }
     if (e.e === 'over') { dead = 1.1; live = false; }
   }
 }
-const place = () => { const k = sceneAt(s, s.dist), p = $('place'); p.innerHTML = `<b>${SCENES[k].name}</b><span>${PLACE[k].h}</span>`; p.className = ''; void p.offsetWidth; p.className = 'on'; };
+const place = () => { const k = sceneAt(s, s.dist), p = $('place'); p.innerHTML = `<b>${SCENES[k].name}</b><span>${SEASON_H[season() + '-' + k] || PLACE[k].h}</span>`; p.className = ''; void p.offsetWidth; p.className = 'on'; };
 const NAME = { roll: '桶滾', flip: '後空翻', drill: '螺旋鑽' };
 function doTrick(k) {
   if (!live || paused) return; const add = trick(s, k);
@@ -90,10 +125,19 @@ function hud() {
 function step(raw) {
   slow = Math.max(0, slow - raw); const dt = raw * (slow > 0 && !calm ? .3 : 1) * (dead > 0 ? .35 : 1);
   if (dead > 0) { dead -= raw; s.speed += (14 - s.speed) * (1 - Math.exp(-2 * raw)); s.dist += s.speed * dt; if (dead <= 0) finish(); }
-  else if (live || demo) { acc += dt; while (acc >= 1 / 120 && !s.over) { if (demo) autopilot(s); else if (keys.size) { s.tx += ((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0)) * 19 / 120; s.ty += ((keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0)) * 17 / 120; } events(fly(s, 1 / 120)); acc -= 1 / 120; } }
-  if (demo && s.dist > LEG * 4) reset(); snd.tick(); return dt;
+  else if (live || demo) { acc += dt; while (acc >= 1 / 120 && !s.over) { if (demo) autopilot(s); else if (keys.size) { s.tx += ((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0)) * 19 / 120; s.ty += ((keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0)) * 17 / 120; } events(fly(s, 1 / 120, rA, rB)); if (lesson && live) study(learn(s, 1 / 120)); acc -= 1 / 120; } }
+  if (demo && s.dist > LEG * SCENES.length) reset(); snd.tick(); return dt;
 }
-function reset() { if (W) W.clear(); s = createFlight(from); acc = slow = dead = 0; $('warn').className = $('place').className = ''; }
+// 新手教學：畫面中間一次只說一件事，做到了才換下一件
+const TEACH = { steer: [() => touch ? '手指左右滑動' : '左右移動滑鼠', '飛鼠會跟著你轉彎'], roll: [() => touch ? '按「桶滾」' : '按滑鼠右鍵', '桶滾時撞到只會彈開，也躲得過狩獵者'], flip: [() => touch ? '按「後空翻」' : '滾動滑鼠滾輪', '時間變慢，擦身分數加倍'], drill: [() => touch ? '按「螺旋鑽」' : '按滑鼠左鍵', '衝刺撞碎前面的石頭，還能治好傷'] };
+function study(r) {
+  if (r === 'done') { store.set('glide-taught', true); snd.fx('dodge'); return begin(false); } if (r === 'next') snd.fx('ready');
+  if (r || s.shown === undefined) { s.shown = 1; const k = LESSONS[s.lesson], q = TEACH[k]; $('teach').hidden = false; $('step').textContent = `${s.lesson + 1}／${LESSONS.length}`; $('ask').textContent = q[0](); $('why').textContent = q[1]; for (const b in COST) $(b).classList.toggle('hint', b === k); }
+}
+function begin(first) { // first：先上教學再正式起飛
+  reset(); lesson = first; if (first) teach(s); demo = paused = false; live = true; grab = null; panel(); if (first) study(''); else place(); track('game_start', { game: 'glide', mode: first ? 'lesson' : daily ? 'daily' : 'free' });
+}
+function reset() { if (W) { W.clear(); W.setSeason(season()); W.setSquirrel(mine); } s = createFlight(daily ? dayStart(daily) : from); rA = daily ? seeded('路' + daily) : Math.random; rB = daily ? seeded('風' + daily) : Math.random; lesson = false; gained = []; $('teach').hidden = true; for (const b in COST) $(b).classList.remove('hint'); acc = slow = dead = 0; $('warn').className = $('place').className = ''; }
 
 // ---- 畫質：跑不動就先降解析度，再關陰影與毛髮層數 ----
 const MODES = ['auto', 'fast', 'fine'], MODE = { auto: '自動', fast: '流暢優先', fine: '精緻優先' }; let mode = store.get('glide-quality', 'auto'); if (!MODES.includes(mode)) mode = 'auto';
@@ -120,6 +164,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { if (!live || paused) return; e.preventDefault(); if (e.timeStamp - wheelAt > 500) { wheelAt = e.timeStamp; doTrick('flip'); } }, { passive: false });
 for (const k in COST) { $(k).addEventListener('pointerdown', e => { e.preventDefault(); doTrick(k); }); $(k).addEventListener('click', e => { if (e.detail === 0) doTrick(k); }); $(k).addEventListener('contextmenu', e => e.preventDefault()); }
 $('hold').addEventListener('click', () => { if (live) pause(); });
+$('skip').addEventListener('click', () => { if (live && lesson) study('done'); });
 addEventListener('keydown', e => {
   if (!live) return; if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
   if (SKILL[e.code] && !paused) { e.preventDefault(); if (!e.repeat) doTrick(SKILL[e.code]); }
@@ -129,30 +174,41 @@ addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur
 document.addEventListener('visibilitychange', () => { if (document.hidden && live) pause(); });
 
 // ---- 面板 ----
-const best = () => store.get('glide-best', 0), opts = () => `<div class="opts"><button class="snd" data-do="sound">音樂與音效：${snd.on ? '開' : '關'}</button><button class="snd" data-do="quality">畫質：${MODE[mode]}</button></div>`;
-const how = () => touch ? '<li><b>滑動</b>：控制方向</li><li>右下角三顆按鈕使出特技</li>' : '<li><b>移動滑鼠</b>：控制方向</li><li><b>右鍵</b>：桶滾，撞到只會彈開</li><li><b>滾輪</b>：後空翻，時間變慢</li><li><b>左鍵</b>：螺旋鑽，撞碎一切</li>';
+const best = () => store.get('glide-best', 0), row = (name, list, act, on) => `<p class="pick" id="p-${act}">${name}</p><div class="hills" role="group" aria-labelledby="p-${act}">${list.map((q, i) => `<button data-do="${act}" data-i="${i}" aria-pressed="${i === on}">${q}</button>`).join('')}</div>`, opts = () => `<div class="opts"><button class="snd" data-do="sound">音樂與音效：${snd.on ? '開' : '關'}</button><button class="snd" data-do="quality">畫質：${MODE[mode]}</button></div>`;
+const DEX = [ // 圖片在 dex.webp，由左到右同順序
+  ['eagle', '熊鷹', '台灣最大型的留鳥猛禽之一，羽冠和翅膀上的橫斑是特徵。主要獵物包括飛鼠。'], ['black', '林鵰', '一身黑褐色，翅膀又長又寬，常貼著樹冠慢慢盤旋。研究人員拍過牠帶飛鼠回巢。'], ['owl', '褐林鴞', '夜裡出沒的大型貓頭鷹，飛行很安靜。帶回巢的獵物以大赤鼯鼠和白面鼯鼠最常見。'], ['marten', '黃喉貂', '喉嚨到胸前是亮黃色，會爬樹也會追獵。從低海拔到高山都有紀錄，也會吃果實和蜂蜜。']
+], SQT = ['白臉白肚、紅褐色的背。體長 35 到 43 公分，中高海拔森林較常見。', '台灣最大的飛鼠，全身赤褐色。體長 45 到 50 公分，分布在海拔 100 到 2,600 公尺。', '台灣最小的飛鼠，背部暗黃褐色，耳朵邊有黑色長毛。頭和身體只有 17 到 20 公分。'];
+const pic = (i, on) => `<i class="pic${on ? '' : ' dark'}" style="background-position:${i / 6 * 100}% 0"></i>`;
+const asked = /daily/.test(location.search), fly1 = '<button class="go" data-do="play">起飛</button>'; // 從朋友的每日挑戰連結進來，就把挑戰放第一個
 const VIEW = {
   load: () => '<h1>飛鼠衝峽谷</h1><p id="load" role="status">正在載入峽谷</p><div class="bar"><i id="lb"></i></div>',
   fail: () => '<h2>這台裝置開不了</h2><p>這款遊戲需要瀏覽器的 3D 功能（WebGL 2）。請更新瀏覽器，或重新整理再試一次。</p><a class="go" href="../">玩其他小遊戲</a>',
-  start: () => `<h1>飛鼠衝峽谷</h1><ul class="how">${how()}</ul>${best() ? `<p>你的紀錄：${best().toLocaleString()} 分</p>` : ''}<p class="pick" id="pk">從哪座山出發</p><div class="hills" role="group" aria-labelledby="pk">${SCENES.map((q, i) => `<button data-do="hill" data-i="${i}" aria-pressed="${i === from}">${q.name}</button>`).join('')}</div><button class="go" data-do="play">起飛</button>${opts()}`,
+  start: () => { const day = taiwanDay(), db = dayBest(day), k = dayStart(day); return `<h1>飛鼠衝峽谷</h1>${best() ? `<p>你的紀錄：${best().toLocaleString()} 分</p>` : '<p>飛過台灣七座山，躲開會抓飛鼠的動物。</p>'}${asked ? '' : fly1}<button class="go day" data-do="daily">每日挑戰　${dayText(day)}<small>${SCENES[k].name}出發，所有人同一條路線${db ? `，你今天最高 ${db.toLocaleString()} 分` : ''}</small></button>${asked ? fly1 : ''}${row('從哪座山出發', SCENES.map(q => q.name.replace('尖山', '')), 'hill', from)}${row(`季節（現在是${SEASONS[seasonOf(day)]}天）`, SEASONS, 'season', season())}<div class="opts"><button class="snd" data-do="dex">飛鼠與圖鑑 ${found()}／4</button><button class="snd" data-do="learn">操作教學</button></div>${opts()}`; },
+  dex: () => `<h2>飛鼠與圖鑑</h2><p>躲過狩獵者就會收集到牠。三種飛鼠只有外觀不同，操作和分數都一樣。</p><h3>選飛鼠</h3><ul class="list">${SQUIRRELS.map((q, i) => `<li>${pic(i, open(i))}<div><b>${q.name}</b><p>${open(i) ? SQT[i] : `收集 ${q.need} 種狩獵者就能解鎖，目前 ${found()} 種。`}</p>${open(i) ? `<button class="use" data-do="use" data-i="${i}" aria-pressed="${i === mine}">${i === mine ? '使用中' : '換成這隻'}</button>` : ''}</div></li>`).join('')}</ul><h3>狩獵者</h3><ul class="list">${DEX.map(([k, n, t], i) => `<li>${pic(i + 3, dex[k])}<div><b>${dex[k] ? n : '還沒遇過'}</b><p>${dex[k] ? `${t}已躲過 ${dex[k]} 次。` : `在${SCENES.filter(q => q.hunter.includes(k)).map(q => q.name).join('、')}出沒。`}</p></div></li>`).join('')}</ul><button class="go" data-do="back">回到開始畫面</button>`,
   pause: () => `<h2>暫停中</h2><button class="go" data-do="resume">繼續飛</button>${opts()}`,
-  end: () => `<h2>${s.record ? '新紀錄' : '撞在' + SCENES[sceneAt(s, s.dist)].name}</h2><p class="n">${score(s).toLocaleString()}</p><p>飛了 ${Math.round(s.dist).toLocaleString()} 公尺，最高時速 ${Math.round(s.top * 3.6)} 公里。擦身 ${s.near} 次，躲過狩獵者 ${s.dodged} 次，撞碎 ${s.smash} 個障礙。</p>${s.record ? '' : `<p>你的紀錄：${best().toLocaleString()} 分</p>`}<button class="go" data-do="play">馬上再飛</button><button class="go alt" data-do="share">分享成績</button><p id="shared" role="status"></p>`
+  end: () => `<h2>${s.record ? '新紀錄' : '撞在' + SCENES[sceneAt(s, s.dist)].name}</h2>${daily ? `<p>${dayText(daily)} 每日挑戰</p>` : ''}<p class="n">${score(s).toLocaleString()}</p><p>飛了 ${Math.round(s.dist).toLocaleString()} 公尺，最高時速 ${Math.round(s.top * 3.6)} 公里。擦身 ${s.near} 次，躲過狩獵者 ${s.dodged} 次，撞碎 ${s.smash} 個障礙。</p>${gained.map(q => `<p class="won">解鎖了${q.name}，到圖鑑就能換上。</p>`).join('')}${s.record ? '' : `<p>${daily ? '你今天最高' : '你的紀錄'}：${(daily ? dayBest(daily) : best()).toLocaleString()} 分</p>`}<button class="go" data-do="again">馬上再飛</button><button class="go alt" data-do="share">${daily ? '找朋友比今天的分數' : '分享成績'}</button><div class="opts"><button class="snd" data-do="back">回到開始畫面</button><button class="snd" data-do="dex">飛鼠與圖鑑</button></div><p id="shared" role="status"></p>`
 };
-let now = ''; function panel(v = '') { now = v; $('over').hidden = !v; $('over').innerHTML = v ? `<div class="box">${VIEW[v]()}</div>` : ''; stage.classList.toggle('playing', !v); }
-function finish() { const p = score(s); s.record = p > best(); if (s.record) store.set('glide-best', p); track('game_end', { game: 'glide', score: p }); panel('end'); const b = $('over').querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+let now = ''; function panel(v = '') { now = v; $('over').hidden = !v; $('over').innerHTML = v ? `<div class="box ${v}">${VIEW[v]()}</div>` : ''; stage.classList.toggle('playing', !v); }
+function finish() { const p = score(s); if (daily) { s.record = p > dayBest(daily); if (s.record) store.set('glide-daily', { day: daily, best: p }); } else s.record = p > best(); if (p > best()) store.set('glide-best', p); track('game_end', { game: 'glide', score: p, mode: daily ? 'daily' : 'free' }); panel('end'); const b = $('over').querySelector('button'); if (b) b.focus({ preventScroll: true }); }
 function pause() { paused = true; keys.clear(); if (snd.c) snd.c.suspend(); panel('pause'); }
 function resume() { paused = false; grab = null; if (snd.c) snd.c.resume(); panel(); }
 $('over').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  ({ play() { snd.init(); reset(); demo = paused = false; live = true; grab = null; panel(); place(); b.blur(); track('game_start', { game: 'glide' }); }, resume,
+  ({ play() { snd.init(); daily = null; b.blur(); begin(!store.get('glide-taught', false)); }, resume,
+    daily() { snd.init(); daily = taiwanDay(); b.blur(); begin(!store.get('glide-taught', false)); },
+    again() { snd.init(); b.blur(); begin(false); }, // 每日挑戰跨過午夜，仍飛同一天的路線
+    learn() { snd.init(); daily = null; b.blur(); begin(true); },
+    dex() { panel('dex'); $('over').scrollTop = 0; }, back() { daily = null; demo = true; reset(); panel('start'); $('over').scrollTop = 0; },
+    use() { mine = +b.dataset.i; store.set('glide-mine', mine); W.setSquirrel(mine); panel('dex'); $('over').querySelector('.use[aria-pressed=true]').focus({ preventScroll: true }); },
+    season() { picked = +b.dataset.i === seasonOf(taiwanDay()) ? -1 : +b.dataset.i; store.set('glide-season', picked); W.setSeason(season()); panel('start'); $('over').querySelector(`[data-do=season][data-i="${b.dataset.i}"]`).focus({ preventScroll: true }); },
     sound() { snd.on = !snd.on; store.set('glide-sound', snd.on); if (snd.on) snd.init(); if (snd.out) snd.out.gain.value = snd.on ? .7 : 0; if (paused && snd.c) snd.c.suspend(); panel(now); },
     quality() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; store.set('glide-quality', mode); if (mode === 'auto') store.set('glide-auto', 9); W.setQuality(wanted()); settle = 30; panel(now); if (paused) W.draw(s, 0, 0, { dead, calm }); },
-    hill() { from = +b.dataset.i; store.set('glide-from', from); demo = true; reset(); panel('start'); $('over').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); },
-    share: () => shareGame('/games/glide/', `我在「飛鼠衝峽谷」從${SCENES[s.start].name}飛到${SCENES[sceneAt(s, s.dist)].name}，飛了 ${Math.round(s.dist)} 公尺，拿到 ${score(s)} 分，最高時速 ${Math.round(s.top * 3.6)} 公里。`, $('shared')) })[b.dataset.do]();
+    hill() { from = +b.dataset.i; store.set('glide-from', from); demo = true; reset(); panel('start'); $('over').querySelector('[data-do=hill][aria-pressed=true]').focus({ preventScroll: true }); },
+    share: () => shareGame(daily ? '/games/glide/?daily' : '/games/glide/', `我在「飛鼠衝峽谷」${daily ? dayText(daily) + ' 每日挑戰' : ''}從${SCENES[s.start].name}飛到${SCENES[sceneAt(s, s.dist)].name}，飛了 ${Math.round(s.dist)} 公尺，拿到 ${score(s)} 分，最高時速 ${Math.round(s.top * 3.6)} 公里。${daily ? '今天大家飛同一條路線，換你試試。' : ''}`, $('shared')) })[b.dataset.do]();
 });
 panel('load');
-try { W = await createWorld(cv, wanted(), k => { $('lb').style.transform = `scaleX(${k})`; }); W.warm(s); W.draw(s, 0, 0, { dead, calm }); } catch (e) { console.error(e); return panel('fail'); }
+try { W = await createWorld(cv, wanted(), k => { $('lb').style.transform = `scaleX(${k})`; }); W.setSeason(season()); W.setSquirrel(mine); W.warm(s); W.draw(s, 0, 0, { dead, calm }); } catch (e) { console.error(e); return panel('fail'); }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); live = false; hold = true; panel('fail'); });
 settle = 60; panel('start'); requestAnimationFrame(frame);
-if (location.hostname === 'localhost') window.__glide = { W, hold(v) { hold = v; }, get s() { return s; }, get demo() { return demo; }, warp(d, k) { if (k !== undefined) from = k; reset(); s.leg = Math.floor(d / LEG); s.dist = d; s.nextD = d + 60; s.nextZone = d + 90; s.nextHawk = d + 900; s.t = d / 60; }, run(sec, dt = 1 / 30) { let r = 0; for (let i = 0; i < sec / dt; i++) r = step(dt); W.S.x = s.x * .76; W.S.y = s.y * .8 + 2.75; W.draw(s, dt, dt, { dead, calm }); W.draw(s, r, dt, { dead, calm }); hud(); } }; // 只供本機測試
+if (location.hostname === 'localhost') window.__glide = { W, hold(v) { hold = v; }, get s() { return s; }, get demo() { return demo; }, warp(d, k) { if (k !== undefined) from = k; reset(); s.leg = Math.floor(d / LEG); s.dist = d; s.nextD = d + 60; s.nextZone = d + 90; s.nextHawk = d + 900; s.t = d / 60; }, tick: step, run(sec, dt = 1 / 30) { let r = 0; for (let i = 0; i < sec / dt; i++) r = step(dt); W.S.x = s.x * .76; W.S.y = s.y * .8 + 2.75; W.draw(s, dt, dt, { dead, calm }); W.draw(s, r, dt, { dead, calm }); hud(); } }; // 只供本機測試
 })();

@@ -1,14 +1,17 @@
 // 飛鼠衝峽谷的規則（不含畫面，方便測試）。單位約等於公尺，玩家在 dist，往前飛。
 const HALF = 8, LOW = 1.2, TOPY = 13, BODY = .62, NEAR = 2.2, SEE = 330;
 const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
-// 一趟旅程：四座山輪流出現，從 start 開始。各山的障礙比例依序是石柱、橫木、岩門、岩壁、落石、混合
+// 一趟旅程：七座山輪流出現，從 start 開始。各山的障礙比例依序是石柱、橫木、岩門、岩壁、落石、混合；hunter 有兩種時輪流出現
 const LEG = 800, SCENES = [
-  { id: 'taroko', name: '太魯閣', hunter: 'eagle', mix: [.18, .3, .52, .74, .88, 1], fall: .6 },
-  { id: 'yangming', name: '陽明山', hunter: 'black', mix: [.26, .48, .54, .72, .9, 1], fall: .15 },
-  { id: 'alishan', name: '阿里山', hunter: 'owl', mix: [.42, .7, .74, .78, .84, 1], fall: .4 },
-  { id: 'yushan', name: '玉山', hunter: 'marten', mix: [.22, .34, .48, .64, .92, 1], fall: .25 }
+  { id: 'taroko', name: '太魯閣', hunter: ['eagle'], mix: [.18, .3, .52, .74, .88, 1], fall: .6 },
+  { id: 'yangming', name: '陽明山', hunter: ['black'], mix: [.26, .48, .54, .72, .9, 1], fall: .15 },
+  { id: 'alishan', name: '阿里山', hunter: ['owl'], mix: [.42, .7, .74, .78, .84, 1], fall: .4 },
+  { id: 'yushan', name: '玉山', hunter: ['marten'], mix: [.22, .34, .48, .64, .92, 1], fall: .25 },
+  { id: 'xueshan', name: '雪山', hunter: ['marten', 'owl'], mix: [.46, .74, .78, .82, .92, 1], fall: 0 },
+  { id: 'dabajian', name: '大霸尖山', hunter: ['eagle', 'marten'], mix: [.2, .28, .5, .78, .93, 1], fall: .3 },
+  { id: 'hehuan', name: '合歡山', hunter: ['black', 'eagle'], mix: [.26, .42, .56, .74, .92, 1], fall: 0 }
 ];
-const legAt = (s, d) => Math.max(0, Math.floor(d / LEG)), sceneAt = (s, d) => (legAt(s, d) + s.start) % 4;
+const legAt = (s, d) => Math.max(0, Math.floor(d / LEG)), sceneAt = (s, d) => (legAt(s, d) + s.start) % SCENES.length;
 function createFlight(start = 0) {
   return { start, leg: 0, t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 480, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, over: false };
 }
@@ -36,9 +39,10 @@ function makeShapes(level, at, rnd, m) {
   else { out.push(pillar(), log()); if (level > .4) out.push(pillar()); }
   return out;
 }
+const cruiseAt = d => Math.min(92, Math.sqrt(1764 + 1.2 * Math.max(0, d - SEE))); // 一般飛到這裡時的速度。只看距離，每日挑戰的路線才會人人相同
 function spawn(s, rnd) {
   const edge = Math.round(s.nextD / LEG) * LEG; if (edge && Math.abs(s.nextD - edge) < 45) s.nextD = edge + 45; // 兩座山的交界是雲層，看不清楚，不放障礙
-  const cruise = Math.min(92, 42 + s.t * .6), level = Math.min(1, s.nextD / 5000), T = Math.max(.68, 1.35 - s.nextD / 7000) + rnd() * .3;
+  const cruise = cruiseAt(s.nextD), level = Math.min(1, s.nextD / 5000), T = Math.max(.68, 1.35 - s.nextD / 7000) + rnd() * .3;
   const from = s.safe, reach = 8.5 * T; let to, shapes, room, tries = 0;
   do { // 安全點一定飛得到，而且離石頭很近但有空隙；盡量讓「直直飛」會撞到
     to = { x: clampTo(from.x + (rnd() * 2 - 1) * reach, -6.6, 6.6), y: clampTo(from.y + (rnd() * 2 - 1) * reach * .8, 2.6, 11.4) };
@@ -64,11 +68,11 @@ function trick(s, k) { // 成功回傳得分，失敗回傳 0
   if (!s.tricks.includes(k)) s.tricks.push(k);
   s.trickT = 6; const add = 40 * s.tricks.length ** 2; s.bonus += add; return add;
 }
-function fly(s, dt, rnd = Math.random) {
+function fly(s, dt, rnd = Math.random, rnd2 = rnd) { // rnd 排障礙，rnd2 排氣流與瀑布；每日挑戰各給一串固定亂數
   const ev = []; s.t += dt;
   while (s.nextD < s.dist + SEE) spawn(s, rnd);
   while (s.nextZone < s.dist + SEE) { // 上升氣流和瀑布
-    const scene = sceneAt(s, s.nextZone), k = rnd() < SCENES[scene].fall ? 'fall' : 'updraft'; s.zones.push({ k, scene, d: s.nextZone, len: k === 'fall' ? 2 : 34, x: k === 'fall' ? (rnd() < .5 ? -1 : 1) * 4.8 : (rnd() * 2 - 1) * 5, w: k === 'fall' ? 3.4 : 2.8 }); s.nextZone += 260 + rnd() * 260;
+    const scene = sceneAt(s, s.nextZone), k = rnd2() < SCENES[scene].fall ? 'fall' : 'updraft'; s.zones.push({ k, scene, d: s.nextZone, len: k === 'fall' ? 2 : 34, x: k === 'fall' ? (rnd2() < .5 ? -1 : 1) * 4.8 : (rnd2() * 2 - 1) * 5, w: k === 'fall' ? 3.4 : 2.8 }); s.nextZone += 260 + rnd2() * 260;
   }
   s.roll -= dt; s.rollCd -= dt; s.trickT -= dt; s.focus -= dt; s.push = (s.push || 0) - dt;
   const cruise = Math.min(92, 42 + s.t * .6), want = cruise + (s.dash > 0 ? 45 : 0);
@@ -122,7 +126,7 @@ const HUNTERS = {
   marten: { name: '黃喉貂', warn: 2, again: 0, miss: dx => Math.abs(dx) > 2.4 } // 從山壁跳出來：要左右閃
 };
 function hawkFly(s, dt, ev) {
-  if (!s.hawk) { if (s.dist > s.nextHawk && s.dash <= 0) { const kind = SCENES[sceneAt(s, s.dist)].hunter; s.hawk = { kind, t: 0, x: s.x, y: s.y, side: s.x > 0 ? 1 : -1, left: HUNTERS[kind].again, warn: HUNTERS[kind].warn, locked: false }; ev.push({ e: 'hawk' }); } return; }
+  if (!s.hawk) { if (s.dist > s.nextHawk && s.dash <= 0) { const list = SCENES[sceneAt(s, s.dist)].hunter, kind = list[Math.floor(s.dist / 400) % list.length]; s.hawk = { kind, t: 0, x: s.x, y: s.y, side: s.x > 0 ? 1 : -1, left: HUNTERS[kind].again, warn: HUNTERS[kind].warn, locked: false }; ev.push({ e: 'hawk' }); } return; }
   const h = s.hawk, k = s.focus > 0 ? .45 : 1; h.t += dt * k;
   if (h.t < h.warn) { h.x += (s.x - h.x) * Math.min(1, dt * 7); h.y += (s.y - h.y) * Math.min(1, dt * 7); return; }
   if (!h.locked) { h.locked = true; ev.push({ e: 'dive' }); }
@@ -138,4 +142,18 @@ function autopilot(s) { // 示範飛行與測試共用：飛向下一個安全�
   const w = s.rows.find(r => r.d + r.thick > s.dist); if (w) { s.tx = w.safe.x; s.ty = w.safe.y; }
   if (s.hawk && s.hawk.locked && !s.hawk.done && s.hawk.t > s.hawk.warn + .2) trick(s, 'roll');
 }
-if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, HUNTERS, sceneAt, gapTo, HALF, LOW, TOPY };
+// 新手教學：天上沒有障礙，做完一個動作才換下一個；最後一步在面前放石頭讓玩家撞碎
+const LESSONS = ['steer', 'roll', 'flip', 'drill'];
+function teach(s) { s.lesson = 0; s.swing = 0; s.lessonT = 0; s.nextD = s.nextZone = s.nextHawk = 1e9; s.energy = 100; return s; }
+function learn(s, dt) { // 回傳 'next' 或 'done'
+  s.lessonT += dt; s.swing += Math.abs(s.vx) * dt; const k = LESSONS[s.lesson]; s.energy = Math.max(s.energy, COST[k] || 0);
+  if (k === 'drill' && s.dash > 0 && !s.target) { s.target = true; [75, 115].forEach((a, i) => s.rows.push({ d: s.dist + a, scene: sceneAt(s, s.dist), shapes: [{ k: 'log', y: s.y, r: 1.2 }, { k: 'pillar', x: s.x, r: 1.6 }], safe: { x: 0, y: 7 }, thick: THICK.pillar, min: 99, id: i + 1 })); }
+  const did = k === 'steer' ? s.swing > 14 && s.lessonT > 3 : k === 'roll' ? s.rollCd > 0 && s.roll <= 0 : k === 'flip' ? s.lit && s.focus <= 0 : s.target && s.dash <= 0;
+  if (k === 'flip' && s.focus > 0) s.lit = true; if (!did) return '';
+  s.lesson++; s.lessonT = 0; return s.lesson < LESSONS.length ? 'next' : 'done';
+}
+// 季節跟著台灣的月份走：3 到 5 月春、6 到 8 月夏、9 到 11 月秋、12 到 2 月冬
+const SEASONS = ['春', '夏', '秋', '冬'], taiwanDay = (now = Date.now()) => new Date(now + 288e5).toISOString().slice(0, 10), seasonOf = day => Math.floor((+day.slice(5, 7) + 9) % 12 / 3);
+// 飛鼠的解鎖條件：在圖鑑收集到幾種狩獵者
+const SQUIRRELS = [{ id: 'white', name: '白面鼯鼠', need: 0 }, { id: 'red', name: '大赤鼯鼠', need: 2 }, { id: 'small', name: '小鼯鼠', need: 4 }];
+if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, HUNTERS, SEASONS, SQUIRRELS, LESSONS, teach, learn, taiwanDay, seasonOf, sceneAt, gapTo, HALF, LOW, TOPY };
