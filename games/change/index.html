@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜市找零王｜60 秒算錢找零小遊戲，免費線上玩</title>
+<meta name="claude:search" content="夜市攤販找零錢的心算小遊戲。玩家看客人點的餐和付的錢，點硬幣鈔票找零，60 秒內服務越多人越好，也有不限時練習。夜晚攤位插圖風格，類似收銀員遊戲。">
+<meta name="description" content="你是夜市攤販，客人付錢，你要在 60 秒內找對零錢。有不限時練習，適合小朋友練心算和認識新臺幣，免下載。">
+<link rel="canonical" href="https://kurai0000001-ui.github.io/games/change/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="台灣小算盤">
+<meta property="og:title" content="夜市找零王｜60 秒算錢找零小遊戲，免費線上玩">
+<meta property="og:description" content="你是夜市攤販，客人付錢，你要在 60 秒內找對零錢。有不限時練習，適合小朋友練心算和認識新臺幣，免下載。">
+<meta property="og:url" content="https://kurai0000001-ui.github.io/games/change/">
+<meta property="og:image" content="https://kurai0000001-ui.github.io/games/change/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
+<link rel="stylesheet" href="../common.css">
+<style>
+:root{color-scheme:light;--ink:#27160f;--steel:#d9dedd;--red:#d8321f;--card:#e2b578}
+body{background:var(--steel);color:var(--ink);font:17px/1.6 Iansui,"PingFang TC","Microsoft JhengHei",sans-serif}
+.stall{background:#1c1638;position:relative;overflow:hidden}
+.stall svg{display:block;width:100%;height:clamp(190px,31vh,300px)}
+.hud{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;max-width:680px;margin:auto;padding:8px 16px;color:#fff;font-size:19px;}
+.hud span{background:#1c1638e6;border-radius:10px;padding:2px 14px}
+.hud b{font-size:28px;font-variant-numeric:tabular-nums}
+.time{height:10px;background:#51302a}.time i{display:block;height:100%;background:#ffd23f;transform-origin:left}
+main{max-width:680px;margin:auto;padding:10px 16px 0}
+.sign{background:var(--card);border:2px solid #b98443;padding:8px 14px;margin:0 0 10px;box-shadow:0 4px 0 #a5712f}
+.sign ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px;font-size:20px}
+.sign p{margin:0;font-size:22px;font-weight:700}
+.lane{display:flex;align-items:center;gap:8px;min-height:62px;flex-wrap:wrap}
+.lane>span{flex:none;width:3.4em;font-size:18px}
+.tray{background:#bfc7c6;border-radius:12px;box-shadow:inset 0 3px 7px #7d8887;padding:7px 12px;min-height:76px;align-content:center;gap:6px}
+.tray .m{transform:scale(.8);margin:-5px -4px}
+.tray output{margin-left:auto;font-size:26px;font-weight:700}
+.m{flex:none;border:0;display:grid;place-items:center;font:700 18px/1 Iansui,sans-serif;padding:0;transition:transform .1s}
+button.m:active{transform:translateY(3px)}
+.c{border-radius:50%;box-shadow:inset 0 0 0 3px #0002,inset 0 5px 6px #fff9,0 3px 0 #0005}
+.m1{width:44px;height:44px;background:#cf8b5a}.m5{width:47px;height:47px;background:#e9edef}.m10{width:54px;height:54px;background:#dbe1e4;font-size:21px}.m50{width:59px;height:59px;background:#edbf45;font-size:23px}
+.b{width:82px;height:46px;border-radius:4px;color:#fff;font-size:21px;box-shadow:inset 0 0 0 3px #fff7,0 3px 0 #0004}
+.m100{background:#b93344}.m500{background:#80502f}.m1000{background:#285f9e}
+.till{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;padding:12px 0}
+@media(max-width:480px){.till{gap:10px 4px}.till .m1,.till .m5{width:44px;height:44px}.till .m10{width:49px;height:49px}.till .m50{width:53px;height:53px}.till .b{width:57px}}
+.go{display:flex;gap:10px}
+.btn{border:0;border-radius:12px;min-height:54px;padding:6px 20px;font-size:21px;font-weight:700;background:#fff;box-shadow:0 4px 0 #9ba5a4}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.main{background:var(--red);color:#fff;flex:1;box-shadow:0 4px 0 #8b180b}
+.msg{min-height:1.7em;margin:6px 0;font-size:19px;font-weight:700;text-align:center}
+.msg.bad{color:#a3150a}.msg.ok{color:#075b38}
+.panel{padding:4px 0 8px}.panel h1{font-size:clamp(36px,10vw,50px);line-height:1.1;margin:12px 0 8px}
+.panel p{margin:6px 0}.panel .btn{display:block;width:100%;margin-top:14px}
+.score{font-size:72px;line-height:1;font-weight:700;margin:8px 0;color:var(--red)}
+.bob{animation:bob .35s ease-out}@keyframes bob{from{transform:translateX(90px);opacity:0}}
+.lan{transform-origin:50% 0;transform-box:fill-box;animation:sw 4s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+</style>
+</head>
+<body>
+<div class="stall">
+<svg viewBox="170 0 340 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="夜市攤位，客人站在攤子前">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1c1638"/><stop offset="1" stop-color="#6d2c50"/></linearGradient></defs>
+<rect x="-900" width="2480" height="300" fill="url(#sky)"/>
+<g id="far"></g>
+<g id="who"></g>
+<g id="awn"></g>
+<rect x="-900" y="268" width="2480" height="40" fill="#aeb8b7"/><rect x="-900" y="268" width="2480" height="6" fill="#f5f8f7"/>
+</svg>
+<div class="hud" id="hud" hidden><span>服務 <b id="n">0</b> 位</span><span id="clock"><b id="t">60</b> 秒</span></div>
+</div>
+<div class="time" id="bar" hidden><i></i></div>
+<main>
+<section class="panel" id="start">
+<h1>夜市找零王</h1>
+<p>客人付錢，你來找零。60 秒內，看你能服務幾位客人。</p>
+<button class="btn main" data-do="play">開始擺攤</button>
+<button class="btn" data-do="practice">不限時練習</button>
+<p id="best"></p>
+</section>
+<section id="game" hidden>
+<div class="sign"><ul id="items"></ul><p id="total"></p></div>
+<div class="lane"><span>客人付</span><div class="lane" id="paid"></div></div>
+<div class="lane tray" id="tray"></div>
+<p class="msg" id="msg" role="status"></p>
+<div class="till" id="till"></div>
+<div class="go"><button class="btn" data-do="clear">清空</button><button class="btn main" data-do="give">找給客人</button></div>
+<button class="btn" data-do="stop" id="stop" style="margin-top:14px">結束練習</button>
+</section>
+<section class="panel" id="end" hidden>
+<h1 id="rank"></h1><p class="score" id="score"></p><p id="sum"></p>
+<button class="btn main" data-do="play">再擺一次</button>
+<button class="btn" data-do="share">分享成績</button>
+<p id="shared" role="status"></p>
+<button class="btn" data-do="home">回到開頭</button>
+</section>
+</main>
+<div class="rules">
+<h2>怎麼玩</h2>
+<ul><li>看紙板上客人點了什麼、總共多少錢，再看他付了多少。</li><li>點下面的硬幣和鈔票放到盤子裡，再按「找給客人」。點盤子裡的錢可以拿回來。</li><li>找對得 10 分。用最少的硬幣和鈔票找完，再加 2 分。</li><li>找錯會扣 5 秒，可以重新找。</li><li>第 9 位客人開始，總金額要自己加。</li></ul>
+<h2>客人為什麼多給零錢</h2>
+<p>65 元的東西，客人付 115 元，是想直接拿回一個 50 元。先把兩邊的零頭消掉，算起來會快很多。</p>
+<h2>適合小朋友嗎</h2>
+<p>適合。「不限時練習」沒有倒數，找錯也不扣分，可以用來認識新臺幣和練習加減法。遊戲裡的餐點價格是虛構的。</p>
+</div>
+<footer class="foot"><a href="../boom/">終極密碼鞭炮版</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
+<script src="../common.js"></script>
+<script id="engine">
+const MENU = [['珍珠奶茶', 55], ['鹽酥雞', 80], ['蚵仔煎', 75], ['大腸包小腸', 65], ['地瓜球', 40], ['臭豆腐', 70], ['烤玉米', 60], ['車輪餅', 15], ['甘梅薯條', 50], ['滷肉飯', 45], ['木瓜牛奶', 60], ['蔥油餅', 35]];
+const MONEY = [1000, 500, 100, 50, 10, 5, 1];
+const split = v => MONEY.flatMap(m => { const k = Math.floor(v / m); v -= k * m; return Array(k).fill(m); }); // 最少張數
+function customer(served, rnd = Math.random) {
+  const R = n => Math.floor(rnd() * n), items = [], kinds = served < 3 ? 1 : served < 8 ? 2 : 2 + R(2);
+  while (items.length < kinds) {
+    const [name, price] = MENU[R(MENU.length)];
+    if (!items.some(i => i.name === name)) items.push({ name, price, qty: served >= 5 && R(3) === 0 ? 2 : 1 });
+  }
+  if (served >= 5 && R(3) === 0) items[0] = { name: '秤重滷味', price: 61 + R(90), qty: 1 };
+  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const notes = [100, 200, 300, 400, 500, 1000].filter(b => b > total);
+  const base = notes[served >= 4 && R(3) === 0 ? R(notes.length) : 0];
+  let extra = 0;
+  if (served >= 3 && R(2)) { // 湊整：讓找回來的錢變成整數
+    if (total % 50 && total % 50 <= 20) extra = total % 50; else extra = total % 10;
+  }
+  return { items, total, paid: [...split(base), ...split(extra)], change: base + extra - total, hideTotal: served >= 8 };
+}
+if (typeof module !== 'undefined') module.exports = { customer, split };
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), pick = a => a[Math.floor(Math.random() * a.length)];
+const money = (m, tag = 'button', x = '') => `<${tag} class="m ${m < 100 ? 'c' : 'b'} m${m}" ${x}>${m}</${tag}>`;
+$('far').innerHTML = [-330, -150, 60, 480, 700, 900].map((x, i) => `<rect x="${x}" y="${120 + i % 3 * 18}" width="120" height="180" fill="#451d47"/><path d="M${x - 10} ${150 + i % 3 * 18}h140l-14-34H${x + 4}z" fill="${['#a53b4b', '#c06a35', '#38718a'][i % 3]}"/><rect x="${x + 14}" y="${160 + i % 3 * 18}" width="92" height="44" fill="#ffc76a"/>`).join('');
+$('awn').innerHTML = Array.from({ length: 44 }, (_, i) => `<path d="M${-900 + i * 56} 0h56v44a28 24 0 0 1-56 0z" fill="${i % 2 ? '#fff4e2' : '#d8321f'}"/>`).join('') +
+  [-120, 130, 550, 800].map(x => `<g class="lan"><path d="M${x} 50v26" stroke="#2b1010" stroke-width="3"/><ellipse cx="${x}" cy="106" rx="34" ry="30" fill="#ef4a26"/><ellipse cx="${x}" cy="106" rx="17" ry="30" fill="#ff8a3c"/><path d="M${x - 14} 76h28M${x - 14} 136h28" stroke="#f7c04a" stroke-width="6"/><path d="M${x} 139v20" stroke="#f7c04a" stroke-width="4"/></g>`).join('');
+function person() {
+  const skin = pick(['#f3c9a1', '#e0a878', '#f8d8b8', '#c98d5f']), hair = pick(['#20160f', '#4b2c1a', '#8b8b8f', '#15151d']), shirt = pick(['#2f8f9d', '#f0b429', '#e8e4da', '#5c7f3b', '#ef7f6a']), k = Math.floor(Math.random() * 4);
+  const top = ['<path d="M282 156q-4-62 58-62t58 62q-14-32-58-32t-58 32z"/>', '<path d="M276 226q-8-134 64-134t64 134h-20l-4-84q-40-4-66-22-10 20-16 28l-2 78z"/>', '<path d="M284 142q8-50 56-50t56 50z"/><path d="M270 146q70-18 140 0l-2-12q-68-14-136 0z"/>', '<circle cx="340" cy="86" r="22"/><path d="M282 158q-2-60 58-60t58 60q-24-34-58-34t-58 34z"/>'][k];
+  return `<g class="bob"><path d="M246 300q4-74 94-74t94 74z" fill="${shirt}"/><path d="M340 226q90 0 94 74h-54q4-50-40-74z" fill="#0002"/><rect x="322" y="200" width="36" height="36" fill="${skin}"/><path d="M322 212q18 14 36 0v8q-18 12-36 0z" fill="#0002"/><ellipse cx="340" cy="162" rx="54" ry="56" fill="${skin}"/><g fill="${hair}">${top}</g><circle cx="320" cy="164" r="5"/><circle cx="360" cy="164" r="5"/><path id="mouth" d="M324 186q16 12 32 0" fill="none" stroke="#6b2418" stroke-width="4" stroke-linecap="round"/><g fill="#e8705a" opacity=".45"><circle cx="304" cy="180" r="9"/><circle cx="376" cy="180" r="9"/></g></g>`;
+}
+let S = {}, tick = 0;
+const show = id => ['start', 'game', 'end'].forEach(x => $(x).hidden = x !== id);
+const say = (t, c = '') => { $('msg').textContent = t; $('msg').className = 'msg ' + c; };
+const best = () => { const b = store.get('change-best', 0); $('best').textContent = b ? `你的最高分：${b} 分` : ''; };
+function tray() {
+  const sum = S.tray.reduce((a, b) => a + b, 0);
+  $('tray').innerHTML = '<span>找零盤</span>' + S.tray.map((m, i) => money(m, 'button', `data-back="${i}" aria-label="拿回 ${m} 元"`)).join('') + `<output>${sum} 元</output>`;
+}
+function next() {
+  S.c = customer(S.n); S.tray = [];
+  $('who').innerHTML = person();
+  $('items').innerHTML = S.c.items.map(i => `<li>${i.name} ${i.price}${i.qty > 1 ? ' × ' + i.qty : ''}</li>`).join('');
+  $('total').textContent = S.c.hideTotal ? '總共多少？自己加' : `總共 ${S.c.total} 元`;
+  $('paid').innerHTML = S.c.paid.map(m => money(m, 'div')).join('');
+  $('n').textContent = S.n; tray();
+}
+function begin(timed) {
+  S = { timed, n: 0, pts: 0, neat: 0, miss: 0, end: performance.now() + 60000 };
+  show('game'); $('hud').hidden = false; $('bar').hidden = $('clock').hidden = !timed; $('stop').hidden = timed;
+  say(''); next(); scrollTo(0, 0); clearInterval(tick);
+  track('game_start', { game: 'change', mode: timed ? 'timed' : 'practice' });
+  if (timed) { clock(); tick = setInterval(clock, 100); }
+}
+function clock() {
+  const left = Math.max(0, S.end - performance.now());
+  $('t').textContent = Math.ceil(left / 1000); $('bar').firstElementChild.style.transform = `scaleX(${left / 60000})`;
+  if (!left) finish();
+}
+function finish() {
+  clearInterval(tick); show('end'); $('hud').hidden = $('bar').hidden = true;
+  $('rank').textContent = S.n >= 15 ? '夜市傳奇' : S.n >= 10 ? '老闆級找零王' : S.n >= 6 ? '熟練店員' : S.n >= 3 ? '實習店員' : '第一天擺攤';
+  $('score').textContent = S.timed ? S.pts + ' 分' : S.n + ' 位';
+  let t = `服務了 ${S.n} 位客人，其中 ${S.neat} 位用最少的錢找完，找錯 ${S.miss} 次。`;
+  if (S.timed) { const b = store.get('change-best', 0); if (S.pts > b) { store.set('change-best', S.pts); t += '這是你的新紀錄。'; } else t += `最高分是 ${b} 分。`; }
+  $('sum').textContent = t; $('shared').textContent = ''; scrollTo(0, 0);
+  track('game_end', { game: 'change', score: S.pts });
+}
+function give() {
+  const d = S.tray.reduce((a, b) => a + b, 0) - S.c.change;
+  if (d) {
+    S.miss++; if (S.timed) S.end -= 5000;
+    say(`${d > 0 ? '多找' : '少找'}了 ${Math.abs(d)} 元${S.timed ? '，扣 5 秒' : ''}`, 'bad');
+    document.getElementById('mouth').setAttribute('d', 'M324 192q16 -12 32 0'); return;
+  }
+  const neat = S.tray.length === split(S.c.change).length;
+  S.n++; S.pts += neat ? 12 : 10; S.neat += neat; say(neat ? '找對了，而且剛好最少張' : '找對了', 'ok'); next();
+}
+$('till').innerHTML = [1, 5, 10, 50, 100, 500].map(m => money(m, 'button', `data-add="${m}" aria-label="放 ${m} 元"`)).join('');
+$('who').innerHTML = person(); best();
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.add) { if (S.tray.length < 24) S.tray.push(+d.add); say(''); tray(); }
+  else if (d.back) { S.tray.splice(+d.back, 1); tray(); }
+  else ({ play: () => begin(true), practice: () => begin(false), clear() { S.tray = []; tray(); }, give, stop: finish, home() { show('start'); best(); },
+    share: () => shareGame('/games/change/', `我在「夜市找零王」服務了 ${S.n} 位客人${S.timed ? `，拿到 ${S.pts} 分` : ''}，換你來擺攤。`, $('shared')) })[d.do]();
+});
+}
+</script>
+</body>
+</html>
