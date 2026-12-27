@@ -8,6 +8,8 @@ SITE = "台灣小算盤"
 TODAY = datetime.date.today().isoformat()
 # AdSense：申請通過後把 ca-pub-XXXX 填進來即可，所有頁面自動帶入
 ADSENSE_CLIENT = "ca-pub-4142752279365114"
+# Google Analytics（與 /mystery/ 共用同一個評估 ID）
+GA_ID = "G-LS0HB4CS7B"
 
 PAGES = [
   dict(slug="", title=f"{SITE}｜薪資、勞健保、民國年換算等免費線上工具",
@@ -61,6 +63,10 @@ def head(p):
             {"@type":"ListItem","position":2,"name":p["name"],"item":url}]})
     ads = (f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
            if ADSENSE_CLIENT else "")
+    if GA_ID:
+        ads += (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>\n'
+                f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());"
+                f"gtag('config','{GA_ID}',{{allow_google_signals:false,allow_ad_personalization_signals:false}});</script>\n")
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
