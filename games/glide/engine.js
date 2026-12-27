@@ -1,55 +1,75 @@
 // 飛鼠衝峽谷的規則（不含畫面，方便測試）。單位約等於公尺，玩家在 dist，往前飛。
 const HALF = 8, LOW = 1.2, TOPY = 13, BODY = .62, NEAR = 2.2, SEE = 330;
 const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
-// 一趟旅程：七座山輪流出現，從 start 開始。各山的障礙比例依序是石柱、橫木、岩門、岩壁、落石、混合；hunter 有兩種時輪流出現
+// 一趟旅程：七座山輪流出現，從 start 開始。mix 是各種障礙出現的機會；hunter 有兩種時輪流出現
 const LEG = 800, SCENES = [
-  { id: 'taroko', name: '太魯閣', hunter: ['eagle'], mix: [.18, .3, .52, .74, .88, 1], fall: .6 },
-  { id: 'yangming', name: '陽明山', hunter: ['black'], mix: [.26, .48, .54, .72, .9, 1], fall: .15 },
-  { id: 'alishan', name: '阿里山', hunter: ['owl'], mix: [.42, .7, .74, .78, .84, 1], fall: .4 },
-  { id: 'yushan', name: '玉山', hunter: ['marten'], mix: [.22, .34, .48, .64, .92, 1], fall: .25 },
-  { id: 'xueshan', name: '雪山', hunter: ['marten', 'owl'], mix: [.46, .74, .78, .82, .92, 1], fall: 0 },
-  { id: 'dabajian', name: '大霸尖山', hunter: ['eagle', 'marten'], mix: [.2, .28, .5, .78, .93, 1], fall: .3 },
-  { id: 'hehuan', name: '合歡山', hunter: ['black', 'eagle'], mix: [.26, .42, .56, .74, .92, 1], fall: 0 }
+  { id: 'taroko', name: '太魯閣', hunter: ['eagle'], mix: { pillar: 3, cliff: 4, gate: 3, slit: 3, bridge: 3, spikes: 2, rocks: 2, ring: 1, mixed: 2 }, fall: .6 },
+  { id: 'yangming', name: '陽明山', hunter: ['black'], mix: { bamboo: 4, spikes: 3, rocks: 3, lean: 2, pillar: 2, log: 1, fell: 1, gate: 1, mixed: 2 }, fall: .15 },
+  { id: 'alishan', name: '阿里山', hunter: ['owl'], mix: { pillar: 3, log: 2, tree: 4, fell: 3, swing: 2, ring: 2, lean: 2, mixed: 2 }, fall: .4 },
+  { id: 'yushan', name: '玉山', hunter: ['marten'], mix: { rocks: 4, cliff: 3, spikes: 3, slit: 2, tree: 3, pillar: 2, gate: 2, mixed: 2 }, fall: .25 },
+  { id: 'xueshan', name: '雪山', hunter: ['marten', 'owl'], mix: { tree: 4, fell: 3, log: 2, pillar: 3, spikes: 2, swing: 2, lean: 2, mixed: 2 }, fall: 0 },
+  { id: 'dabajian', name: '大霸尖山', hunter: ['eagle', 'marten'], mix: { ring: 3, gate: 3, slit: 4, cliff: 3, pillar: 2, rocks: 3, spikes: 1, mixed: 2 }, fall: .3 },
+  { id: 'hehuan', name: '合歡山', hunter: ['black', 'eagle'], mix: { tree: 3, rocks: 3, spikes: 2, lean: 3, gate: 2, pillar: 2, fell: 2, cliff: 1, mixed: 2 }, fall: 0 }
 ];
 const legAt = (s, d) => Math.max(0, Math.floor(d / LEG)), sceneAt = (s, d) => (legAt(s, d) + s.start) % SCENES.length;
 function createFlight(start = 0) {
-  return { start, leg: 0, t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 480, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, over: false };
+  return { start, leg: 0, t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 480, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, recent: [], over: false };
 }
 const score = s => Math.floor(s.dist / 2) + s.bonus;
-// 點 (x, y) 離障礙表面多遠，負的代表在裡面。ahead 是障礙還有多遠，落石用
+// 點 (x, y) 離障礙表面多遠，負的代表在裡面。ahead 是障礙還有多遠，會動的障礙用它決定位置，到面前時剛好是 0
+const segGap = (x, y, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, k = clampTo(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - x1 - dx * k, y - y1 - dy * k); };
+const fellAt = (o, a) => clampTo(o.a + Math.max(0, a) * .016, o.a, 1.45), swingAt = (o, a) => o.x + o.sway * Math.sin(a * .05 + o.ph), rockAt = (o, a) => [o.x + Math.max(0, a) * (o.vx || 0), o.y + Math.max(0, a) * .16], deckAt = (o, x) => o.y + x * x * .014;
 function gapTo(o, x, y, ahead = 0) {
   switch (o.k) {
     case 'pillar': return Math.abs(x - o.x) - o.r;
     case 'log': return Math.abs(y - o.y) - o.r;
     case 'gate': return o.r - Math.hypot(x - o.x, y - o.y);
     case 'cliff': return o.side * (o.x - x);
-    case 'rock': return Math.hypot(x - o.x, y - o.y - Math.max(0, ahead) * .16) - o.r;
+    case 'rock': { const q = rockAt(o, ahead); return Math.hypot(x - q[0], y - q[1]) - o.r; } // 落石，有的斜著飛
+    case 'seg': return segGap(x, y, o.x1, o.y1, o.x2, o.y2) - o.r; // 斜倒的樹幹、樹枝
+    case 'fell': { const a = fellAt(o, ahead); return segGap(x, y, o.side * 10, 0, o.side * (10 - Math.cos(a) * o.len), Math.sin(a) * o.len) - o.r; } // 正在倒下的樹
+    case 'cone': return y < o.h ? Math.abs(x - o.x) - o.r * (1 - y / o.h) ** .7 : Math.hypot(x - o.x, y - o.h); // 石筍、冰錐
+    case 'ring': return Math.abs(Math.hypot(x - o.x, y - o.y) - o.R) - o.r; // 岩環：穿過中間或從旁邊過
+    case 'slit': return o.w - Math.abs(x - o.x - o.tilt * (y - 7)); // 一線天，有的歪一邊
+    case 'swing': return Math.hypot(x - swingAt(o, ahead), y - o.y) - o.r; // 吊著擺盪的木頭
+    case 'bridge': return Math.abs(y - deckAt(o, x) - .35) - .75; // 吊橋：從上面或下面過
   }
 }
-const THICK = { pillar: 1.5, log: .8, gate: 1.2, cliff: 3, rock: 1.4 };
+const THICK = { pillar: 1.5, log: .8, gate: 1.2, cliff: 3, rock: 1.4, seg: .8, fell: .9, cone: 1.5, ring: 1, slit: 3, swing: 1.1, bridge: .9 };
 const nearest = (row, x, y, ahead) => Math.min(...row.shapes.map(o => gapTo(o, x, y, ahead)));
-function makeShapes(level, at, rnd, m) {
-  const R = (a, b) => a + rnd() * (b - a), r = rnd(), out = [];
-  const pillar = () => ({ k: 'pillar', x: R(-8, 8), r: R(1, 1.7) }), log = () => ({ k: 'log', y: R(2, 12), r: R(.6, .95) });
-  if (r < m[0]) for (let i = 0; i < 2 + (level > .3) + (level > .7); i++) out.push(pillar());
-  else if (r < m[1]) { out.push(log()); if (level > .2) out.push(log()); if (level > .8) out.push(log()); }
-  else if (r < m[2]) out.push({ k: 'gate', x: at.x + R(-.6, .6), y: at.y + R(-.6, .6), r: R(3.6, 4.2) - level * .9 });
-  else if (r < m[3]) { const side = rnd() < .5 ? -1 : 1; out.push({ k: 'cliff', side, x: at.x + side * R(1.9, 3.4) }); if (level > .5) out.push(log()); }
-  else if (r < m[4]) for (let i = 0; i < 3 + level * 3; i++) out.push({ k: 'rock', x: R(-8, 8), y: R(2, 12), r: R(1.1, 2) });
-  else { out.push(pillar(), log()); if (level > .4) out.push(pillar()); }
-  return out;
+// 每種障礙的擺法。數量、位置、粗細、角度、前後錯開都隨機，level 越高越擠
+const RECIPE = (level, at, rnd) => {
+  const R = (a, b) => a + rnd() * (b - a), S = () => rnd() < .5 ? -1 : 1, N = (a, b) => Math.floor(R(a, b + .999)), many = (n, f) => Array.from({ length: n }, f), z = () => R(-3.5, 3.5);
+  const pillar = () => ({ k: 'pillar', x: R(-8, 8), r: R(.75, 1.9), z: z() }), log = () => ({ k: 'log', y: R(2, 12), r: R(.5, 1.05), z: z() }), cone = () => ({ k: 'cone', x: R(-8, 8), h: R(5, 14), r: R(1.3, 2.6), z: z() }), lean = () => { const q = S(); return { k: 'seg', x1: q * R(-10, 4), y1: -1, x2: q * R(12, 14), y2: R(8, 20), r: R(.45, .95), z: z() }; }, rock = () => ({ k: 'rock', x: R(-8, 8), y: R(2, 12), r: R(.8, 2.1), vx: rnd() < .4 ? R(-.12, .12) : 0, z: z() });
+  return {
+    pillar: () => many(N(2, 2 + level * 2), pillar), log: () => many(N(1, 1 + level * 2), log), lean: () => many(N(1, 2 + level), lean), spikes: () => many(N(3, 4 + level * 2), cone), rocks: () => many(N(3, 4 + level * 3), rock),
+    gate: () => [{ k: 'gate', x: at.x + R(-.6, .6), y: at.y + R(-.6, .6), r: R(3.6, 4.3) - level * .9 }],
+    cliff: () => { const side = S(); return [{ k: 'cliff', side, x: at.x + side * R(1.9, 3.4) }, ...(rnd() < level ? [log()] : [])]; },
+    slit: () => [{ k: 'slit', x: at.x + R(-.7, .7), w: R(2.7, 3.5) - level * .5, tilt: R(-.42, .42) }],
+    ring: () => { const one = (x, y, Q, t, d) => [{ k: 'ring', x, y, R: Q, r: t, z: d }, { k: 'seg', x1: x, y1: -2, x2: x, y2: y - Q, r: t * 1.1, z: d, stem: 1 }]; return one(R(-4, 4), R(5.5, 9), R(3.1, 4.4), R(.55, .9), 0).concat(rnd() < .3 + level * .5 ? one(R(-7, 7), R(5, 10), R(2.9, 3.6), R(.5, .8), 4) : []); },
+    swing: () => many(N(2, 3 + level), () => ({ k: 'swing', x: R(-6, 6), y: R(3, 11), r: R(.9, 1.5), sway: R(1.5, 4), ph: R(0, 6.28), z: z() })),
+    bridge: () => [{ k: 'bridge', y: R(3, 10) }, ...(rnd() < level ? [pillar()] : [])],
+    fell: () => { const side = S(); return [{ k: 'fell', side, a: R(.12, .75), len: R(13, 19), r: R(.7, 1.1), z: 0 }, ...(rnd() < .4 + level * .4 ? [{ k: 'fell', side: -side, a: R(.2, .9), len: R(10, 15), r: R(.55, .9), z: 4 }] : [])]; },
+    tree: () => { const out = []; for (let i = 0; i < N(1, 2 + level * .6); i++) { const x = R(-7, 7), q = R(.6, 1.1), d = z(); out.push({ k: 'pillar', x, r: q, z: d, wood: 1 }); for (let j = 0, n = N(2, 4); j < n; j++) { const e = j % 2 ? 1 : -1, y = R(2.5, 11), l = R(2.5, 6); out.push({ k: 'seg', x1: x, y1: y, x2: x + e * l, y2: y + R(.3, 3), r: R(.22, .4), z: d, twig: 1 }); } } return out; },
+    bamboo: () => { const g = at.x + R(-1.2, 1.2), w = R(2.1, 2.9) - level * .3, out = []; for (let x = -8.4; x < 8.6; x += R(.9, 1.9)) if (Math.abs(x - g) > w) out.push({ k: 'pillar', x, r: R(.13, .22), z: z() * .7, bamboo: 1 }); return out; },
+    mixed: () => [[pillar, log], [cone, log], [lean, rock], [pillar, lean], [cone, rock, rock]][N(0, 4)].map(f => f()).concat(level > .4 ? [pillar()] : [])
+  };
+};
+function pick(s, mix, rnd) { // 最近兩排出現過的先不選，避免一直重複
+  const list = Object.entries(mix).filter(q => !s.recent.includes(q[0])); let v = rnd() * list.reduce((a, q) => a + q[1], 0); for (const q of list) if ((v -= q[1]) < 0) return q[0]; return list[0][0];
 }
 const cruiseAt = d => Math.min(92, Math.sqrt(1764 + 1.2 * Math.max(0, d - SEE))); // 一般飛到這裡時的速度。只看距離，每日挑戰的路線才會人人相同
 function spawn(s, rnd) {
   const edge = Math.round(s.nextD / LEG) * LEG; if (edge && Math.abs(s.nextD - edge) < 45) s.nextD = edge + 45; // 兩座山的交界是雲層，看不清楚，不放障礙
   const cruise = cruiseAt(s.nextD), level = Math.min(1, s.nextD / 5000), T = Math.max(.68, 1.35 - s.nextD / 7000) + rnd() * .3;
-  const from = s.safe, reach = 8.5 * T; let to, shapes, room, tries = 0;
+  const from = s.safe, reach = 8.5 * T; const mix = SCENES[sceneAt(s, s.nextD)].mix; let to, shapes, room, tries = 0, kind = pick(s, mix, rnd);
   do { // 安全點一定飛得到，而且離石頭很近但有空隙；盡量讓「直直飛」會撞到
     to = { x: clampTo(from.x + (rnd() * 2 - 1) * reach, -6.6, 6.6), y: clampTo(from.y + (rnd() * 2 - 1) * reach * .8, 2.6, 11.4) };
-    shapes = makeShapes(level, to, rnd, SCENES[sceneAt(s, s.nextD)].mix); tries++;
+    if (tries % 25 === 24) kind = tries > 90 ? 'gate' : pick(s, mix, rnd); // 這種擺不出好路線就換一種
+    shapes = RECIPE(level, to, rnd)[kind](); tries++;
     room = nearest({ shapes }, to.x, to.y);
-  } while (room < 1.65 - level * .3 || (tries < 40 && (room > 2.5 || nearest({ shapes }, from.x, from.y) > .4)));
-  const row = { d: s.nextD, scene: sceneAt(s, s.nextD), shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k])), min: 99, id: Math.floor(rnd() * 1e9) };
+  } while (room < 1.65 - level * .3 || (tries < 88 && (room > 2.5 || nearest({ shapes }, from.x, from.y) > .4)));
+  s.recent = [kind, s.recent[0]]; const row = { d: s.nextD, kind, scene: sceneAt(s, s.nextD), shapes, safe: to, thick: Math.max(...shapes.map(o => THICK[o.k] + Math.abs(o.z || 0))), min: 99, id: Math.floor(rnd() * 1e9) };
   s.rows.push(row); s.safe = to;
   const len = cruise * T;
   if (rnd() < .75) for (let i = 1; i <= 5; i++) { const u = i / 6, k = u * u * (3 - 2 * u), d = s.nextD - (s.lastLen || 60) * (1 - u); s.fruit.push({ d, x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }); }
@@ -93,9 +113,9 @@ function fly(s, dt, rnd = Math.random, rnd2 = rnd) { // rnd 排障礙，rnd2 排
   s.grace -= dt; s.streakT -= dt * (s.focus > 0 ? .4 : 1); if (s.streakT <= 0 && s.streak) s.streak = 0;
   s.skim = Math.abs(s.x) > HALF - .7 || s.y < LOW + .5; if (s.skim && s.dash <= 0) s.energy += 9 * dt;
   for (const w of s.rows) {
-    const ahead = w.d - s.dist; if (ahead > 4) break; if (w.done) continue;
+    const ahead = w.d - s.dist; if (ahead > 8) break; if (w.done) continue;
     if (Math.abs(ahead) <= w.thick) {
-      const g = Math.min(...w.shapes.map(o => Math.abs(ahead) <= THICK[o.k] ? gapTo(o, s.x, s.y, ahead) : 99)); w.min = Math.min(w.min, g);
+      let g = 99; for (const o of w.shapes) { const a = ahead + (o.z || 0); if (Math.abs(a) <= THICK[o.k]) g = Math.min(g, gapTo(o, s.x, s.y, a)); } w.min = Math.min(w.min, g);
       if (g < BODY && s.dash > 0) { w.done = w.smashed = true; s.smash++; s.bonus += 80; ev.push({ e: 'smash', row: w }); }
       else if (g < BODY && s.roll > 0) { w.done = true; s.grace = .5; s.roll = Math.max(s.roll, .3); s.speed *= .8; s.bonus += 60; ev.push({ e: 'deflect', row: w }); }
       else if (g < BODY && s.grace <= 0) {
@@ -156,4 +176,4 @@ function learn(s, dt) { // 回傳 'next' 或 'done'
 const SEASONS = ['春', '夏', '秋', '冬'], taiwanDay = (now = Date.now()) => new Date(now + 288e5).toISOString().slice(0, 10), seasonOf = day => Math.floor((+day.slice(5, 7) + 9) % 12 / 3);
 // 飛鼠的解鎖條件：在圖鑑收集到幾種狩獵者
 const SQUIRRELS = [{ id: 'white', name: '白面鼯鼠', need: 0 }, { id: 'red', name: '大赤鼯鼠', need: 2 }, { id: 'small', name: '小鼯鼠', need: 4 }];
-if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, HUNTERS, SEASONS, SQUIRRELS, LESSONS, teach, learn, taiwanDay, seasonOf, sceneAt, gapTo, HALF, LOW, TOPY };
+if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, THICK, fellAt, swingAt, rockAt, deckAt, HUNTERS, SEASONS, SQUIRRELS, LESSONS, teach, learn, taiwanDay, seasonOf, sceneAt, gapTo, HALF, LOW, TOPY };

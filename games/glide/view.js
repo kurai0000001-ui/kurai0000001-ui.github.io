@@ -81,7 +81,7 @@ let from = store.get('glide-from', 0); if (!SCENES[from]) from = 0;
 const dex = store.get('glide-dex', {}), found = () => Object.keys(HUNTERS).filter(k => dex[k] > 0).length, open = i => found() >= SQUIRRELS[i].need; let mine = store.get('glide-mine', 0); if (!SQUIRRELS[mine] || !open(mine)) mine = 0;
 let picked = store.get('glide-season', -1), daily = null, lesson = false, rA, rB, gained = [], lastMode = 'play'; if (![0, 1, 2, 3].includes(picked)) picked = -1;
 const season = () => daily || picked < 0 ? seasonOf(daily || taiwanDay()) : picked, dayStart = day => Math.floor(seeded('山' + day)() * SCENES.length), dayText = day => `${+day.slice(5, 7)}/${+day.slice(8)}`, dayBest = day => { const v = store.get('glide-daily', {}); return v.day === day ? v.best : 0; };
-let s = createFlight(from), W = null, live = false, demo = true, paused = false, last = 0, acc = 0, slow = 0, dead = 0;
+let s = createFlight(from), W = null, live = false, demo = true, paused = false, last = 0, even = 1 / 60, slow = 0, dead = 0;
 const buzz = v => { if (navigator.vibrate) try { navigator.vibrate(v); } catch (e) {} };
 const pop = (t, big) => { const p = $('pop'); p.textContent = t; p.className = ''; void p.offsetWidth; p.className = big ? 'go2 big' : 'go2'; };
 const shake = v => { W.S.shake = Math.max(W.S.shake, v); }, burst = row => { W.dropRow(row); row.gone = true; }; // 撞到就碎掉，鏡頭才不會卡在石頭裡
@@ -125,7 +125,7 @@ function hud() {
 function step(raw) {
   slow = Math.max(0, slow - raw); const dt = raw * (slow > 0 && !calm ? .3 : 1) * (dead > 0 ? .35 : 1);
   if (dead > 0) { dead -= raw; s.speed += (14 - s.speed) * (1 - Math.exp(-2 * raw)); s.dist += s.speed * dt; if (dead <= 0) finish(); }
-  else if (live || demo) { acc += dt; while (acc >= 1 / 120 && !s.over) { if (demo) autopilot(s); else if (keys.size) { s.tx += ((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0)) * 19 / 120; s.ty += ((keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0)) * 17 / 120; } events(fly(s, 1 / 120, rA, rB)); if (lesson && live) study(learn(s, 1 / 120)); acc -= 1 / 120; } }
+  else if (live || demo) { const n = Math.max(1, Math.ceil(dt * 120 - .01)), h = dt / n; for (let i = 0; i < n && !s.over && (live || demo); i++) { if (demo) autopilot(s); else if (keys.size) { s.tx += ((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0)) * 19 * h; s.ty += ((keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0)) * 17 * h; } events(fly(s, h, rA, rB)); if (lesson && live) study(learn(s, h)); } }
   if (demo && s.dist > LEG * SCENES.length) reset(); snd.tick(); return dt;
 }
 // 新手教學：畫面中間一次只說一件事，做到了才換下一件
@@ -137,19 +137,23 @@ function study(r) {
 function begin(first) { // first：先上教學再正式起飛
   reset(); lesson = first; if (first) teach(s); demo = paused = false; live = true; grab = null; panel(); if (first) study(''); else place(); track('game_start', { game: 'glide', mode: first ? 'lesson' : daily ? 'daily' : 'free' });
 }
-function reset() { if (W) { W.clear(); W.setSeason(season()); W.setSquirrel(mine); } s = createFlight(daily ? dayStart(daily) : from); rA = daily ? seeded('路' + daily) : Math.random; rB = daily ? seeded('風' + daily) : Math.random; lesson = false; gained = []; $('teach').hidden = true; for (const b in COST) $(b).classList.remove('hint'); acc = slow = dead = 0; $('warn').className = $('place').className = ''; }
+function reset() { if (W) { W.clear(); W.setSeason(season()); W.setSquirrel(mine); } s = createFlight(daily ? dayStart(daily) : from); rA = daily ? seeded('路' + daily) : Math.random; rB = daily ? seeded('風' + daily) : Math.random; lesson = false; gained = []; $('teach').hidden = true; for (const b in COST) $(b).classList.remove('hint'); slow = dead = 0; $('warn').className = $('place').className = ''; }
 
 // ---- 畫質：跑不動就先降解析度，再關陰影與毛髮層數 ----
-const MODES = ['auto', 'fast', 'fine'], MODE = { auto: '自動', fast: '流暢優先', fine: '精緻優先' }; let mode = store.get('glide-quality', 'auto'); if (!MODES.includes(mode)) mode = 'auto';
-const wanted = () => mode === 'fast' ? 0 : mode === 'fine' ? 2 : Math.min(store.get('glide-auto', 9), touch || (navigator.hardwareConcurrency || 4) < 4 ? 1 : 2);
-let bad = 0, seen = 0, settle = 0;
-function watch(ms) { // 每 40 格看一次平均；超過 21 毫秒（低於約 48 格／秒）就降一級
-  if (mode === 'fine' || ms > 200) return; if (settle > 0) { settle--; return; } bad += ms; if (++seen < 40) return; const avg = bad / seen; bad = seen = 0; if (avg < 21) return; settle = 30;
-  if (W.quality > 0 && avg > 27) { W.setQuality(W.quality - 1); store.set('glide-auto', W.quality); } else if (!W.scaleDown() && W.quality > 0) { W.setQuality(W.quality - 1); store.set('glide-auto', W.quality); }
+const MODES = ['auto', 'fast', 'fine'], MODE = { auto: '自動', fast: '流暢優先', fine: '極致' }; let mode = store.get('glide-quality', 'auto'); if (!MODES.includes(mode)) mode = 'auto';
+const PC = !touch && (navigator.hardwareConcurrency || 4) >= 6;
+const wanted = () => mode === 'fast' ? 0 : mode === 'fine' ? (touch ? 2 : 3) : Math.min(store.get('glide-auto2', 9), touch || (navigator.hardwareConcurrency || 4) < 4 ? 1 : PC ? 3 : 2);
+let bad = 0, seen = 0, settle = 0, calmT = 0, wait = 8;
+function watch(ms) { // 目標每秒 60 格：每 24 格看一次，慢了就先降解析度，再降一級畫質；一直很順就慢慢調回來
+  if (ms > 200) return; if (settle > 0) { settle--; return; } bad += ms; if (++seen < 24) return; const avg = bad / seen; bad = seen = 0;
+  if (avg < 17.6) { calmT += avg * .024; if (calmT > wait && W.scaleUp()) { calmT = 0; settle = 20; tried = true; } return; } if (avg < 18.6) return; calmT = 0; settle = 20; if (tried) { wait = Math.min(120, wait * 3); tried = false; } // 調高後變慢，下次就等久一點再試
+  if (mode === 'fine' || (W.quality > 0 && avg > 30) || !W.scaleDown()) { if (mode === 'fine') return void W.scaleDown(); if (W.quality > 0) { W.setQuality(W.quality - 1); store.set('glide-auto2', W.quality); } }
 }
+let tried = false;
 let visible = true, hold = false;
 function frame(t) {
-  requestAnimationFrame(frame); const ms = t - last, raw = Math.min(.05, ms / 1000 || 0); last = t; if (hold || paused || document.hidden || !visible) return;
+  requestAnimationFrame(frame); const ms = t - last, now = Math.min(.05, ms / 1000 || 0), raw = Math.abs(now - even) < .004 ? even + (now - even) * .2 : now; even += (now - even) * .06; // 螢幕更新時間有小誤差，抹平後移動更順
+   last = t; if (hold || paused || document.hidden || !visible) return;
   watch(ms); W.draw(s, step(raw), raw, { dead, calm }); hud();
 }
 const io = new IntersectionObserver(e => { visible = e[0].isIntersecting; if (!visible && live) pause(); }); io.observe(cv);
@@ -174,7 +178,8 @@ addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur
 document.addEventListener('visibilitychange', () => { if (document.hidden && live) pause(); });
 
 // ---- 面板 ----
-const best = () => store.get('glide-best', 0), row = (name, list, act, on) => `<p class="pick" id="p-${act}">${name}</p><div class="hills" role="group" aria-labelledby="p-${act}">${list.map((q, i) => `<button data-do="${act}" data-i="${i}" aria-pressed="${i === on}">${q}</button>`).join('')}</div>`, opts = () => `<div class="opts"><button class="snd" data-do="sound">音樂與音效：${snd.on ? '開' : '關'}</button><button class="snd" data-do="quality">畫質：${MODE[mode]}</button></div>`;
+const SIZE = ['小', '中', '大'], size = () => { const v = store.get('glide-size', 1); return SIZE[v] ? v : 1; }, fitBtn = () => stage.style.setProperty('--k', [.8, 1, 1.25][size()] * (touch ? 1 : .85)); fitBtn();
+const best = () => store.get('glide-best', 0), row = (name, list, act, on) => `<p class="pick" id="p-${act}">${name}</p><div class="hills" role="group" aria-labelledby="p-${act}">${list.map((q, i) => `<button data-do="${act}" data-i="${i}" aria-pressed="${i === on}">${q}</button>`).join('')}</div>`, opts = () => `<div class="opts"><button class="snd" data-do="sound">音樂與音效：${snd.on ? '開' : '關'}</button><button class="snd" data-do="quality">畫質：${MODE[mode]}</button><button class="snd" data-do="size">按鈕大小：${SIZE[size()]}</button></div>`;
 const DEX = [ // 圖片在 dex.webp，由左到右同順序
   ['eagle', '熊鷹', '台灣最大型的留鳥猛禽之一，羽冠和翅膀上的橫斑是特徵。主要獵物包括飛鼠。'], ['black', '林鵰', '一身黑褐色，翅膀又長又寬，常貼著樹冠慢慢盤旋。研究人員拍過牠帶飛鼠回巢。'], ['owl', '褐林鴞', '夜裡出沒的大型貓頭鷹，飛行很安靜。帶回巢的獵物以大赤鼯鼠和白面鼯鼠最常見。'], ['marten', '黃喉貂', '喉嚨到胸前是亮黃色，會爬樹也會追獵。從低海拔到高山都有紀錄，也會吃果實和蜂蜜。']
 ], SQT = ['白臉白肚、紅褐色的背。體長 35 到 43 公分，中高海拔森林較常見。', '台灣最大的飛鼠，全身赤褐色。體長 45 到 50 公分，分布在海拔 100 到 2,600 公尺。', '台灣最小的飛鼠，背部暗黃褐色，耳朵邊有黑色長毛。頭和身體只有 17 到 20 公分。'];
@@ -202,13 +207,14 @@ $('over').addEventListener('click', e => {
     use() { mine = +b.dataset.i; store.set('glide-mine', mine); W.setSquirrel(mine); panel('dex'); $('over').querySelector('.use[aria-pressed=true]').focus({ preventScroll: true }); },
     season() { picked = +b.dataset.i === seasonOf(taiwanDay()) ? -1 : +b.dataset.i; store.set('glide-season', picked); W.setSeason(season()); panel('start'); $('over').querySelector(`[data-do=season][data-i="${b.dataset.i}"]`).focus({ preventScroll: true }); },
     sound() { snd.on = !snd.on; store.set('glide-sound', snd.on); if (snd.on) snd.init(); if (snd.out) snd.out.gain.value = snd.on ? .7 : 0; if (paused && snd.c) snd.c.suspend(); panel(now); },
-    quality() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; store.set('glide-quality', mode); if (mode === 'auto') store.set('glide-auto', 9); W.setQuality(wanted()); settle = 30; panel(now); if (paused) W.draw(s, 0, 0, { dead, calm }); },
+    size() { store.set('glide-size', (size() + 1) % 3); fitBtn(); panel(now); },
+    quality() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; store.set('glide-quality', mode); if (mode === 'auto') store.set('glide-auto2', 9); W.setQuality(wanted()); settle = 30; panel(now); if (paused) W.draw(s, 0, 0, { dead, calm }); },
     hill() { from = +b.dataset.i; store.set('glide-from', from); demo = true; reset(); panel('start'); $('over').querySelector('[data-do=hill][aria-pressed=true]').focus({ preventScroll: true }); },
     share: () => shareGame(daily ? '/games/glide/?daily' : '/games/glide/', `我在「飛鼠衝峽谷」${daily ? dayText(daily) + ' 每日挑戰' : ''}從${SCENES[s.start].name}飛到${SCENES[sceneAt(s, s.dist)].name}，飛了 ${Math.round(s.dist)} 公尺，拿到 ${score(s)} 分，最高時速 ${Math.round(s.top * 3.6)} 公里。${daily ? '今天大家飛同一條路線，換你試試。' : ''}`, $('shared')) })[b.dataset.do]();
 });
 panel('load');
 try { W = await createWorld(cv, wanted(), k => { $('lb').style.transform = `scaleX(${k})`; }); W.setSeason(season()); W.setSquirrel(mine); W.warm(s); W.draw(s, 0, 0, { dead, calm }); } catch (e) { console.error(e); return panel('fail'); }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); live = false; hold = true; panel('fail'); });
-settle = 60; panel('start'); requestAnimationFrame(frame);
+settle = 60; panel('start'); requestAnimationFrame(frame); if (W.quality > 2) W.sharpen();
 if (location.hostname === 'localhost') window.__glide = { W, hold(v) { hold = v; }, get s() { return s; }, get demo() { return demo; }, warp(d, k) { if (k !== undefined) from = k; reset(); s.leg = Math.floor(d / LEG); s.dist = d; s.nextD = d + 60; s.nextZone = d + 90; s.nextHawk = d + 900; s.t = d / 60; }, tick: step, run(sec, dt = 1 / 30) { let r = 0; for (let i = 0; i < sec / dt; i++) r = step(dt); W.S.x = s.x * .76; W.S.y = s.y * .8 + 2.75; W.draw(s, dt, dt, { dead, calm }); W.draw(s, r, dt, { dead, calm }); hud(); } }; // 只供本機測試
 })();

@@ -87,6 +87,9 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
   console.log('飛鼠衝峽谷：84 局自動飛行零碰撞；存活秒數', JSON.stringify(T0), '60 秒擦身', n.near, '撞碎', n.smash);
   for (const k of ['near', 'smash', 'deflect', 'dodge', 'claw', 'updraft', 'fall', 'dive', 'over', 'scene']) assert(seenEv[k] > 0, k + ' 沒發生過');
   assert(T0.idle < 15 && T0.casual > 20 && T0.good > T0.casual);
+  // 障礙種類：每座山至少 7 種，連續三排不重複，沒有排不出路的情況
+  { const all = new Set(); for (let k = 0; k < F.SCENES.length; k++) { const s = F.createFlight(k), rnd = seeded('k' + k), seen = new Set(), list = []; s.nextHawk = 1e9; while (list.length < 300) { s.dist = k ? s.dist % 700 : s.dist % 700; F.fly(s, 1 / 60, rnd); s.grace = 9; s.hurt = false; for (const w of s.rows) if (!seen.has(w)) { seen.add(w); list.push(w.kind); all.add(w.kind); assert(w.shapes.every(o => Number.isFinite(F.gapTo(o, w.safe.x, w.safe.y)))); assert(Math.min(...w.shapes.map(o => F.gapTo(o, w.safe.x, w.safe.y))) > 1.3); } s.rows.length = 0; s.dist += 60; s.nextD = s.dist + 200; }
+    list.forEach((q, i) => i > 1 && assert(q !== list[i - 1] && q !== list[i - 2])); assert(new Set(list).size >= 7); } console.log('障礙種類', all.size, [...all].join()); }
   // 每日挑戰：玩法不同的兩個人，看到的路線必須一樣
   const route = busy => { const s = F.createFlight(3), a = seeded('d'), b = seeded('z'), rows = [], zones = [], seen = new Set(); while (s.dist < 4000) { F.autopilot(s); s.grace = 9; s.hurt = false; if (busy) { s.energy = 100; F.trick(s, ['drill', 'flip', 'roll'][Math.floor(s.t) % 3]); } F.fly(s, busy ? 1 / 60 : 1 / 120, a, b); for (const w of s.rows) if (!seen.has(w)) { seen.add(w); rows.push([w.d, w.shapes]); } for (const z of s.zones) if (!seen.has(z)) { seen.add(z); zones.push([z.k, z.d, z.x]); } } return JSON.stringify([rows.filter(r => r[0] < 4000), zones.filter(r => r[1] < 4000)]); };
   assert(route(false).length > 2000 && route(false) === route(true), '每日挑戰路線不一致');

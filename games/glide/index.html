@@ -33,11 +33,11 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 #pop{position:absolute;top:19%;left:0;right:0;text-align:center;font-size:clamp(22px,5vw,34px);opacity:0;margin:0}
 #pop.go2{animation:pop .95s ease-out}#pop.big{font-size:clamp(30px,8vw,54px);color:#ffe08a}
 @keyframes pop{0%{opacity:0;transform:scale(1.5)}14%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-.skills{position:absolute;right:14px;bottom:16px;display:flex;gap:10px;align-items:flex-end;opacity:0;pointer-events:none}.playing .skills{opacity:1;pointer-events:auto}
-.sk{position:relative;width:76px;height:76px;border-radius:50%;border:3px solid #ffffff73;background:#0a1a1fa6;color:#ffffffa6;font-weight:900;font-size:17px;line-height:1.15;padding:0;touch-action:none;overflow:hidden;-webkit-touch-callout:none}
-.sk small{display:block;font-size:13px;font-weight:700}.sk.can{border-color:#fff;color:#fff}.sk.act{background:#d9962a;border-color:#fff;color:#fff}#drill{width:92px;height:92px;font-size:20px}#drill.can{background:var(--hot)}
+.skills{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:16px;width:calc(178px*var(--k));height:calc(178px*var(--k));opacity:0;pointer-events:none}.playing .skills{opacity:1}
+.sk{position:absolute;width:calc(78px*var(--k));height:calc(78px*var(--k));border-radius:50%;border:3px solid #ffffff73;background:#0a1a1fa6;color:#ffffffa6;font-weight:900;font-size:calc(17px*var(--k));line-height:1.15;padding:0;touch-action:none;overflow:hidden;-webkit-touch-callout:none}.playing .sk{pointer-events:auto}
+.sk small{display:block;font-size:max(12px,calc(13px*var(--k)));font-weight:700}.sk.can{border-color:#fff;color:#fff}.sk.act{background:#d9962a;border-color:#fff;color:#fff}#drill{left:0;bottom:0;width:calc(98px*var(--k));height:calc(98px*var(--k));font-size:calc(21px*var(--k))}#drill.can{background:var(--hot)}#roll{left:calc(4px*var(--k));bottom:calc(106px*var(--k))}#flip{left:calc(102px*var(--k));bottom:calc(38px*var(--k))} /* 螺旋鑽在角落最大，另外兩顆繞著它，左手拇指都按得到 */
 #roll::before{content:"";position:absolute;inset:0;background:#0009;transform-origin:bottom;transform:scaleY(var(--cd,0))}#roll>*{position:relative}
-@media(pointer:fine){.skills{transform:scale(.8);transform-origin:right bottom;opacity:.85!important}.stage:not(.playing) .skills{opacity:0!important}}
+@media(pointer:fine){.skills{opacity:.9}.stage:not(.playing) .skills{opacity:0}}
 .sk.no{animation:no .25s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .en{position:absolute;left:50%;top:18px;width:min(34vw,300px);height:12px;margin-left:calc(min(34vw,300px)/-2);border-radius:6px;background:#0a1a1fa6;overflow:hidden}.en i,.bar i{display:block;height:100%;background:#ffc04a;transform-origin:left;transform:scaleX(0)}.en::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:#fff}
 #warn{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:clamp(20px,4.6vw,30px);margin:0;opacity:0}#warn.on{opacity:1;color:#ffd36b;animation:rd .28s infinite alternate}#warn.now{color:#ff8064}
@@ -45,9 +45,9 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 #warn small{display:block;font-size:.72em;color:#fff}
 #place{position:absolute;left:0;right:0;top:27%;margin:0;text-align:center;opacity:0}#place b{font-size:clamp(46px,11vw,92px);letter-spacing:.08em;line-height:1.15}#place span{font-size:clamp(18px,3.6vw,26px)}#place.on{animation:pl 3s}@keyframes pl{0%{opacity:0;transform:translateY(14px)}14%,70%{opacity:1;transform:none}100%{opacity:0}}
 .pick{font-weight:700;margin:10px 0 4px!important}.rules table{width:100%;border-collapse:collapse}.rules th,.rules td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #c3d2ce}.rules a{color:var(--teal)}
-@media(max-width:360px){.hills button{font-size:14px!important}.skills{gap:6px!important;right:10px!important}.sk{width:66px!important;height:66px!important;font-size:15px!important}#drill{width:80px!important;height:80px!important}#hold{left:8px!important}}
+@media(max-width:360px){.hills button{font-size:14px!important}}
 .hills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hills button{min-height:48px;border:2px solid #b9cbc7;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:16px;padding:0}.hills [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-#hold{position:absolute;left:12px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#0a1a1fa6;opacity:0;pointer-events:none}.playing #hold{opacity:1;pointer-events:auto}#hold i{display:inline-block;width:14px;height:18px;border:solid #fff;border-width:0 5px}
+#hold{position:absolute;right:12px;top:98px;width:52px;height:52px;border:0;border-radius:50%;background:#0a1a1fa6;opacity:0;pointer-events:none}.playing #hold{opacity:1;pointer-events:auto}#hold i{display:inline-block;width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .how{list-style:none;margin:0;padding:0}.how li{margin:2px 0}.bar{height:12px;border-radius:6px;background:#dbe7e4;overflow:hidden;margin:12px 0 6px}.bar i{background:var(--hot)}.opts{display:flex;flex-wrap:wrap;gap:0 22px}a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
 #flash{position:absolute;inset:0;background:#e3260f;opacity:0;pointer-events:none}#flash.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:.75}}
 .playing.hurt::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px #d3200cb8}
@@ -59,6 +59,7 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 .go.alt{background:#dbe7e4;color:var(--ink)}.go:focus-visible{outline-color:var(--ink)}
 .snd{border:0;background:none;text-decoration:underline;min-height:44px;padding:0;margin-top:4px}
 @media(max-width:600px){.box{margin:auto auto 0}}
+@media(max-width:600px){#why{padding:0 74px}}
 .rules h2{font-weight:900}.foot a{color:var(--teal)}
 #teach{position:absolute;left:0;right:0;top:58px;text-align:center;text-shadow:0 2px 6px #000a;pointer-events:none}#teach p{margin:0}#ask{font-size:clamp(32px,8vw,56px);font-weight:900;line-height:1.2}#why{font-size:clamp(17px,3.6vw,22px);font-weight:700;padding:0 16px}#step{font-size:16px;font-weight:700}
 #skip{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 18px;border:2px solid #fff9;border-radius:22px;background:#0a1a1fa6;color:#fff;font-weight:700}.stage:not(.playing) #teach{display:none}
@@ -81,9 +82,11 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 </div>
 <div class="rules">
 <h2>怎麼玩</h2>
-<ul><li>電腦：移動滑鼠控制方向，也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，右下角三顆按鈕是特技。</li><li>貼著石頭飛過去叫「擦身」，越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身、吃光點、乘上升氣流和穿過瀑布都會集能量。</li><li>撞到第一次會受傷，用螺旋鑽就能恢復。受傷時再撞一次就結束。</li></ul>
+<ul><li>電腦：移動滑鼠控制方向，也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，左下角三顆按鈕是特技，按鈕大小可以在開始或暫停畫面調整。</li><li>貼著石頭飛過去叫「擦身」，越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身、吃光點、乘上升氣流和穿過瀑布都會集能量。</li><li>撞到第一次會受傷，用螺旋鑽就能恢復。受傷時再撞一次就結束。</li></ul>
 <h2>三種空中特技</h2>
 <ul><li>桶滾（右鍵或 Q）：不花能量，翻滾時撞到石頭只會彈開，也躲得過所有狩獵者。</li><li>後空翻（滾輪或 E）：花 40 能量，前進速度變慢約 2.6 秒，擦身分數加倍。</li><li>螺旋鑽（左鍵或空白鍵）：花 80 能量，2.3 秒內撞碎所有障礙。</li><li>6 秒內接不同的特技，分數會越疊越高。</li></ul>
+<h2>會遇到哪些障礙</h2>
+<p>一共 15 類：石柱、橫木、岩門、突出的岩壁、落石、石筍（冬天會變冰錐）、一線天、岩環、吊橋、竹林、斜倒的樹幹、長滿枝條的枯木、正在倒下的大樹、擺盪的吊木，還有混合出現的。每座山常見的不一樣。外形、大小、角度和位置都在遊戲中隨機產生。</p>
 <h2>每日挑戰</h2>
 <p>每天一條路線，出發的山、障礙和瀑布的位置對所有人都一樣，台灣時間半夜 12 點換新。飛完可以把分數傳給朋友，請他飛同一條。</p>
 <h2>七座山與四種狩獵者</h2>
@@ -102,7 +105,7 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <h2>圖鑑與三種飛鼠</h2>
 <p>成功躲過一種狩獵者，牠就會進到圖鑑。收集 2 種可以換成大赤鼯鼠，收集 4 種可以換成小鼯鼠。三種飛鼠只有外觀不同，分數才公平。紀錄存在這台裝置的瀏覽器裡。</p>
 <h2>畫面會卡怎麼辦</h2>
-<p>畫質預設是自動，跑不動時會自己降低。也可以在開始或暫停畫面，把畫質改成「流暢優先」。</p>
+<p>畫質預設是自動，以每秒 60 格為目標，跑不動時會自己降低，順了再調回來。電腦效能好就會用最高的「極致」。還是會卡的話，在開始或暫停畫面把畫質改成「流暢優先」。</p>
 <h2>這些動物真的會吃飛鼠嗎</h2>
 <p>會，四種都有紀錄。熊鷹的主要獵物包括飛鼠。褐林鴞在繁殖期帶回巢的獵物，以大赤鼯鼠和白面鼯鼠最常見。研究人員在宜蘭福山拍到林鵰帶飛鼠回巢。玉山塔塔加的黃喉貂調查，也記錄到白面鼯鼠。</p>
 <p>場景是依各地特色重新創作，不是實際地形，動物出現的地點也經過安排。參考資料：<a href="https://news.pts.org.tw/article/775724">公視新聞網（熊鷹）</a>、<a href="https://www.e-info.org.tw/node/59002">環境資訊中心（褐林鴞）</a>、<a href="https://sa.ylib.com/MagArticle.aspx?Unit=columns&amp;id=4229">科學人（林鵰）</a>、<a href="https://taiwan.md/nature/%E9%BB%83%E5%96%89%E8%B2%82/">Taiwan.md（黃喉貂）</a>。</p>
@@ -114,9 +117,9 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <footer class="foot"><a href="../change/">夜市找零王</a> <a href="../boom/">終極密碼鞭炮版</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
 <script src="../common.js"></script>
 <script src="../lib/three-0.160.1.min.js"></script>
-<script src="engine.js?v=3"></script>
-<script src="models.js?v=3"></script>
-<script src="world.js?v=3"></script>
-<script src="view.js?v=3"></script>
+<script src="engine.js?v=4"></script>
+<script src="models.js?v=4"></script>
+<script src="world.js?v=4"></script>
+<script src="view.js?v=4"></script>
 </body>
 </html>
