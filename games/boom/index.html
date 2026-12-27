@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>終極密碼線上玩｜過年聚會猜數字，踩到就爆炸</title>
+<meta name="claude:search" content="終極密碼猜數字聚會遊戲的鞭炮版。鞭炮排成格子，2 到 10 人輪流點一個數字，範圍越縮越小，點到密碼的人爆炸受罰。黃底紅鞭炮的鮮豔風格，也叫數字炸彈。">
+<meta name="description" content="一支手機就能玩的終極密碼：大家輪流猜數字，範圍越縮越小，點到密碼的人被鞭炮炸到。2 到 10 人，免下載免註冊。">
+<link rel="canonical" href="https://kurai0000001-ui.github.io/games/boom/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="台灣小算盤">
+<meta property="og:title" content="終極密碼線上玩｜過年聚會猜數字，踩到就爆炸">
+<meta property="og:description" content="一支手機就能玩的終極密碼：大家輪流猜數字，範圍越縮越小，點到密碼的人被鞭炮炸到。2 到 10 人，免下載免註冊。">
+<meta property="og:url" content="https://kurai0000001-ui.github.io/games/boom/">
+<meta property="og:image" content="https://kurai0000001-ui.github.io/games/boom/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../common.css">
+<style>
+:root{color-scheme:light;--sky:#ffd84a;--ink:#3b0a0a;--red:#d91e1e;--dark:#8e0d12}
+body{background:var(--sky);color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:620px;margin:auto;padding:0 14px}
+.hero{display:block;width:100%;max-height:44vh}
+h1{font-size:clamp(38px,11vw,56px);line-height:1.05;font-weight:900;margin:4px 0 10px}
+h2{font-weight:900}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;font-size:19px;font-weight:700}
+.set div{display:flex;align-items:center;gap:8px}
+.set b{font-size:30px;width:1.8em;text-align:center;font-weight:900}
+.set button{min-width:52px;height:52px;border:3px solid var(--ink);background:#fff3bf;border-radius:10px;font-size:20px;font-weight:900;padding:0 12px}
+.set button[aria-pressed=true]{background:var(--ink);color:#fff}
+.go{display:block;width:100%;min-height:60px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:23px;font-weight:900;margin:12px 0;box-shadow:0 5px 0 var(--dark)}
+.go:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.go:disabled{background:#c9a430;color:#5a4206;box-shadow:none}
+.go.alt{background:#fff3bf;color:var(--ink);box-shadow:0 5px 0 #c59d16}
+.top{display:flex;justify-content:space-between;align-items:end;gap:10px;padding:14px 0 6px}
+.top strong{font-size:32px;line-height:1.1;font-weight:900}
+.top span{font-size:20px;font-weight:900;text-align:right;line-height:1.25}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px 4px;padding:8px 0}
+.grid button{border:0;padding:0;height:clamp(40px,6.3vh,54px);border-radius:5px;color:#fff;font-weight:900;font-size:clamp(14px,4vw,18px);background:linear-gradient(#f3b61f 0 5px,transparent 5px calc(100% - 5px),#f3b61f calc(100% - 5px)),linear-gradient(90deg,#ef3a30,#d91e1e 45%,#a10f14);position:relative;transition:opacity .3s,transform .15s}
+.grid button::before{content:"";position:absolute;left:50%;top:-6px;width:2px;height:7px;background:var(--ink)}
+.grid button:disabled{background:#eac23a;color:#a17c10;font-weight:500}
+.grid button:disabled::before{opacity:0}
+.grid button.on{transform:translateY(-5px) scale(1.16);z-index:2;outline:3px solid #fff;box-shadow:0 5px 10px #0006}
+.grid button.lit::before{height:9px;width:9px;left:calc(50% - 4px);top:-11px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff8a00,0 0 0 8px #ffe98a;animation:z .12s infinite alternate}
+.grid button.lit{animation:sh .09s infinite alternate}
+@keyframes z{to{transform:scale(1.5)}}@keyframes sh{from{margin-left:-2px}to{margin-left:2px}}
+.say{min-height:1.7em;font-weight:700;margin:4px 0}
+.boom{background:var(--red);color:#fff;margin:0 calc(50% - 50vw);padding:26px max(18px,calc(50vw - 296px)) 34px;min-height:78vh}
+.boom h1{color:#ffe04d;font-size:clamp(76px,25vw,140px);margin:0}
+.boom .big{font-size:27px;font-weight:900;line-height:1.35;margin:6px 0}
+.pen{background:#fff3bf;color:var(--ink);padding:16px 18px;border-radius:12px;margin:18px 0;font-size:21px;font-weight:700}
+.pen button{display:block;border:0;background:none;text-decoration:underline;padding:10px 0 0;font-size:17px;min-height:44px}
+.tally{display:flex;flex-wrap:wrap;gap:4px 18px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.snd{border:0;background:none;text-decoration:underline;min-height:44px;padding:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="rules">
+<h2>怎麼玩</h2>
+<ul><li>電腦偷偷選一個數字當密碼，只有它會爆炸。</li><li>大家輪流選一個還亮著的鞭炮，按下「點燃」。</li><li>沒爆的話，密碼不在的那一邊會全部熄掉，範圍變小，換下一位。</li><li>點到密碼的人就輸了，下一局由他先開始。</li></ul>
+<h2>有沒有必勝法</h2>
+<p>沒有，每個還亮著的鞭炮，會爆的機率都一樣。但可以害人：選中間，沒爆的話會一次熄掉一大半，下一位就更容易踩到。選最邊邊只會熄掉一個，大家都能多撐幾輪。</p>
+<h2>幾個人玩最好</h2>
+<p>4 到 6 人最剛好。人多可以選 1 到 100，人少或想玩快一點就選 1 到 50。</p>
+</div>
+<footer class="foot"><a href="../change/">夜市找零王</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
+<script src="../common.js"></script>
+<script id="engine">
+const PENALTY = ['用唱的說一句「恭喜發財」', '學一種動物叫，讓大家猜', '說出自己今年做過最糗的一件事', '幫在場每個人想一句吉祥話', '用屁股寫一個「春」字', '幫右邊的人倒一杯飲料', '單腳站到下一局開始', '用台語自我介紹 10 秒', '大聲稱讚左邊的人三句', '下一局結束前，講話都要加「喵」', '負責收這一輪的垃圾', '擺一個財神爺的姿勢讓大家拍照', '模仿在場的一個人，讓大家猜是誰', '說一個冷笑話，沒人笑就再說一個', '發表 20 秒的得獎感言'];
+const newRound = (max, first, rnd = Math.random) => ({ max, lo: 1, hi: max, secret: 1 + Math.floor(rnd() * max), turn: first });
+function guess(r, n, players) { // 回傳是否爆炸，並更新範圍
+  if (n < r.lo || n > r.hi) throw new Error('不在範圍內');
+  if (n === r.secret) return true;
+  if (n < r.secret) r.lo = n + 1; else r.hi = n - 1;
+  r.turn = (r.turn + 1) % players;
+  return false;
+}
+if (typeof module !== 'undefined') module.exports = { newRound, guess };
+</script>
+<script>
+{
+const app = document.getElementById('app'), pick = a => a[Math.floor(Math.random() * a.length)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cfg = Object.assign({ players: 4, max: 100, sound: true }, store.get('boom-cfg', {}));
+let r = null, sel = 0, busy = false, view = 'set', line = '', hits = [], pen = '', rounds = 0, ac = null;
+const cracker = (x, y, a, s = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0-8V6" stroke="#3b0a0a" stroke-width="4"/><rect x="-17" y="4" width="34" height="78" rx="4" fill="#d91e1e"/><rect x="5" y="4" width="12" height="78" rx="4" fill="#9d0e13"/><rect x="-12" y="8" width="5" height="70" fill="#f8645a"/><path d="M-17 14h34M-17 72h34" stroke="#f3b61f" stroke-width="9"/></g>`;
+const hero = () => `<svg class="hero" viewBox="0 0 620 330" role="img" aria-label="一長串紅色鞭炮，引信已經點燃"><circle cx="488" cy="250" r="150" fill="#ffe98a"/><path d="M-10 24Q160 96 320 64T500 226" fill="none" stroke="#3b0a0a" stroke-width="7"/>${[[24, 40, 16], [82, 62, -12], [142, 76, 14], [204, 80, -10], [266, 74, 12], [328, 66, -16], [386, 78, 8], [434, 112, -28]].map(p => cracker(p[0], p[1], p[2] - 14) + cracker(p[0] + 14, p[1], p[2] + 22)).join('')}<path d="M500 160l18 42 44-22-16 46 50 14-48 20 22 44-46-16-14 48-22-44-44 22 16-46-48-16 48-18-20-44 44 14z" fill="#ff8a00"/><path d="M502 196l10 26 28-10-12 28 28 10-28 12 10 26-26-12-10 28-12-28-26 12 10-26-26-12 26-10-10-28 26 10z" fill="#fff"/></svg>`;
+const V = {
+  set: () => `${hero()}<h1>終極密碼</h1><p>輪流點鞭炮，範圍越縮越小。點到密碼的人，爆炸。</p>
+  <div class="set"><span>幾個人玩</span><div><button data-do="less" aria-label="少一人">−</button><b>${cfg.players}</b><button data-do="more" aria-label="多一人">＋</button></div></div>
+  <div class="set"><span>數字範圍</span><div>${[50, 100].map(m => `<button data-do="max" data-v="${m}" aria-pressed="${cfg.max === m}">1 到 ${m}</button>`).join('')}</div></div>
+  <button class="go" data-do="start">開始</button><button class="snd" data-do="sound">音效：${cfg.sound ? '開' : '關'}</button>`,
+  play: () => `<div class="top"><strong>輪到 ${r.turn + 1} 號</strong><span>${r.lo === r.hi ? `只剩 ${r.lo}` : `${r.lo} 到 ${r.hi}`}</span></div>
+  <p class="say" role="status">${line}</p>
+  <div class="grid">${Array.from({ length: r.max }, (_, i) => i + 1).map(n => `<button data-n="${n}" ${n < r.lo || n > r.hi ? 'disabled' : ''} class="${n === sel ? busy ? 'on lit' : 'on' : ''}">${n}</button>`).join('')}</div>
+  <button class="go" data-do="fire" ${sel && !busy ? '' : 'disabled'}>${busy ? '嘶嘶嘶……' : sel ? `點燃 ${sel} 號鞭炮` : '先選一個鞭炮'}</button>`,
+  boom: () => `<div class="boom"><h1>爆！</h1><p class="big">${r.turn + 1} 號被炸到了，密碼就是 ${r.secret}。</p>
+  <div class="pen">懲罰：${pen}<button data-do="pen">換一個懲罰</button></div>
+  <button class="go alt" data-do="again">再來一局，${r.turn + 1} 號先</button><button class="go alt" data-do="share">分享給朋友</button><p id="shared" role="status"></p>
+  <p>第 ${rounds} 局結束，被炸次數</p><div class="tally">${hits.map((h, i) => `<span>${i + 1} 號：${h} 次</span>`).join('')}</div>
+  <button class="snd" data-do="home">重新設定人數</button></div>`
+};
+const draw = () => { app.innerHTML = V[view](); };
+function noise(sec, vol, decay) {
+  if (!cfg.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-decay * i / ac.sampleRate);
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g).connect(ac.destination); s.start();
+  } catch (e) {}
+}
+function paper() { // 滿天紅紙屑
+  if (calm) return;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight; document.body.append(c);
+  const P = Array.from({ length: 170 }, () => { const a = Math.random() * 6.3, v = 3 + Math.random() * 15; return { x: W / 2, y: H * .35, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, r: a, s: 5 + Math.random() * 11, c: pick(['#8e0d12', '#ffe04d', '#ff6b5e', '#fff']) }; });
+  let last = performance.now(), age = 0;
+  requestAnimationFrame(function f(now) {
+    const k = Math.min(3, (now - last) / 16.7); last = now; age += k; x.clearRect(0, 0, W, H);
+    for (const p of P) { p.x += p.vx * k; p.y += p.vy * k; p.vy += .22 * k; p.vx *= .985; p.r += .12 * k; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }
+    age < 190 ? requestAnimationFrame(f) : c.remove();
+  });
+}
+function begin(first) { r = newRound(cfg.max, first); sel = 0; busy = false; line = '選一個鞭炮，再點燃它。'; view = 'play'; track('game_start', { game: 'boom', players: cfg.players }); }
+const A = {
+  less() { cfg.players = Math.max(2, cfg.players - 1); }, more() { cfg.players = Math.min(10, cfg.players + 1); },
+  max(v) { cfg.max = +v; }, sound() { cfg.sound = !cfg.sound; },
+  start() { hits = Array(cfg.players).fill(0); rounds = 0; begin(0); }, again() { begin(r.turn); }, home() { view = 'set'; }, pen() { const o = pen; while (pen === o) pen = pick(PENALTY); },
+  fire() {
+    busy = true; noise(1.1, .1, .3);
+    setTimeout(() => {
+      busy = false; const n = sel, who = r.turn; sel = 0;
+      if (guess(r, n, cfg.players)) {
+        rounds++; hits[who]++; pen = pick(PENALTY); view = 'boom';
+        noise(1.4, .7, 5); [150, 260, 400, 520, 700].forEach(t => setTimeout(noise, t, .3, .45, 16)); if (navigator.vibrate) navigator.vibrate([200, 60, 100, 60, 100]);
+        paper(); track('game_end', { game: 'boom', players: cfg.players });
+      } else line = `${n} 沒爆。密碼${n < r.lo ? '更大' : '更小'}，換下一位。`;
+      draw(); if (view === 'boom') scrollTo(0, 0);
+    }, 1100);
+  }
+};
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.do === 'share') return shareGame('/games/boom/', `我們玩「終極密碼」鞭炮版，${r.turn + 1} 號剛剛被 ${r.secret} 炸到。一支手機就能玩。`, document.getElementById('shared'));
+  if (b.dataset.n) sel = +b.dataset.n; else A[b.dataset.do](b.dataset.v);
+  store.set('boom-cfg', cfg); draw();
+  if (['start', 'again', 'home'].includes(b.dataset.do)) scrollTo(0, 0);
+});
+draw();
+}
+</script>
+</body>
+</html>

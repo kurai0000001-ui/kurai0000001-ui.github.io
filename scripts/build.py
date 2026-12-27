@@ -39,12 +39,14 @@ PAGES = [
   dict(slug="days/", title="日期天數計算｜兩個日期相差幾天、日期加減、倒數計時",
        desc="計算兩個日期相差幾天、幾週、幾個月，或從某天加減天數推算日期與星期幾。紀念日、合約到期、倒數都好用。",
        body="days", schema="app", js="/assets/days.js", name="日期天數計算"),
+  dict(slug="games/", title="免費網頁小遊戲｜過年聚會、心算找零、麻將聽牌練習",
+       desc="打開就能玩的繁體中文小遊戲：全家推理、終極密碼鞭炮版、夜市找零、台灣 16 張麻將聽牌練習。手機電腦都能玩，免下載、免註冊。", body="games"),
   dict(slug="about/", title=f"關於{SITE}", desc=f"{SITE}提供免費、免註冊的繁體中文實用計算工具。", body="about"),
   dict(slug="privacy/", title=f"隱私權政策｜{SITE}", desc=f"{SITE}隱私權政策，說明 Cookie 與廣告使用方式。", body="privacy"),
 ]
 
 # 不經過本程式產生的獨立頁面（自己維護 HTML），只列入 sitemap
-STANDALONE = ["mystery/"]
+STANDALONE = ["mystery/", "games/change/", "games/boom/", "games/mahjong/"]
 
 def ad():
     return '<div class="ad-slot" aria-hidden="true"><!-- 廣告版位 --></div>'
@@ -86,7 +88,7 @@ def head(p):
 {ads}{lds}</head>
 <body>
 <header class="site"><div class="wrap"><a class="logo" href="/">🧮 {SITE}</a>
-<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/tax/">所得稅</a><a href="/mortgage/">房貸</a><a href="/year/">民國年</a><a href="/ping/">坪數</a><a href="/days/">日期</a></nav></div></header>
+<nav><a href="/salary/">薪資</a><a href="/overtime/">加班費</a><a href="/severance/">資遣費</a><a href="/tax/">所得稅</a><a href="/mortgage/">房貸</a><a href="/year/">民國年</a><a href="/ping/">坪數</a><a href="/days/">日期</a><a href="/games/">小遊戲</a></nav></div></header>
 <main><div class="wrap">
 """
 

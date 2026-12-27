@@ -25,3 +25,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .ad-slot{min-height:100px;margin:1.2rem 0}
 footer{border-top:1px solid var(--line);margin-top:2rem;font-size:.9rem;color:var(--muted)}
 footer a{margin-right:1rem}
+.games{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.game{padding:0 0 .6rem;overflow:hidden}
+.game img{display:block;width:100%;height:auto}
+.game h2{font-size:1.15rem;margin:.7rem 1rem 0}
+.game p{margin:.2rem 1rem}
