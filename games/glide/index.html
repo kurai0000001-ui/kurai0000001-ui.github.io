@@ -65,7 +65,7 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 #skip{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 18px;border:2px solid #fff9;border-radius:22px;background:#0a1a1fa6;color:#fff;font-weight:700}.stage:not(.playing) #teach{display:none}
 .sk.hint{border-color:#ffd36b;box-shadow:0 0 0 7px #ffd36b8c;animation:rd .4s infinite alternate}
 .go.day{background:var(--teal);font-size:20px;line-height:1.3;padding:8px 10px}.go.day small{display:block;font-size:15px;font-weight:500}
-.box .ver{margin:-4px 0 8px;font-size:15px;opacity:.8}.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #c3d2ce}.box h3{font-size:20px;margin:14px 0 4px}.list b{font-size:19px}.list p{margin:0;font-size:16px;line-height:1.5}.pic{flex:0 0 96px;height:96px;border-radius:12px;background:url(dex.webp) 0 0/700% 100%}.pic.dark{filter:grayscale(1) brightness(.35)}
+#tip{position:absolute;left:50%;top:104px;transform:translateX(-50%);width:max-content;max-width:min(52vw,420px);padding:8px 16px;border-radius:12px;background:#0a1a1fb8;color:#fff;text-align:center;pointer-events:none}#tip[hidden]{display:none}#tip b{display:block;font-size:18px;line-height:1.35}#tip small{display:block;font-size:15px;opacity:.9}.box .ver{margin:-4px 0 8px;font-size:15px;opacity:.8}.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #c3d2ce}.box h3{font-size:20px;margin:14px 0 4px}.list b{font-size:19px}.list p{margin:0;font-size:16px;line-height:1.5}.pic{flex:0 0 96px;height:96px;border-radius:12px;background:url(dex.webp) 0 0/700% 100%}.pic.dark{filter:grayscale(1) brightness(.35)}
 .use{min-height:44px;margin-top:6px;padding:0 16px;border:2px solid var(--teal);border-radius:10px;background:#fff;color:var(--teal);font-weight:700}.use[aria-pressed=true]{background:var(--teal);color:#fff}.won{font-weight:900;color:var(--teal)}
 @media(max-width:600px){.box.start .go{margin-top:8px}.box.start{padding:14px 16px}.box.start h1{font-size:34px}}
 </style>
@@ -76,6 +76,7 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <div id="flash"></div>
 <div class="hud"><div class="l"><b id="pts">0</b><small>分</small></div><div class="r"><b id="kmh">0</b><small>公里／時</small></div><div class="en"><i id="bar"></i></div><p id="warn" role="status"></p><p id="place"></p><p id="pop"></p></div>
 <div id="teach" hidden><small id="step"></small><p id="ask" role="status"></p><p id="why"></p><button id="skip">跳過教學</button></div>
+<div id="tip" role="status" hidden></div>
 <button id="hold" aria-label="暫停"><i></i></button>
 <div class="skills"><button class="sk" id="roll"><span>桶滾</span></button><button class="sk" id="flip"><span>後空翻</span><small>40</small></button><button class="sk" id="drill"><span>螺旋鑽</span><small>80</small></button></div>
 <div class="over" id="over"></div>
@@ -85,6 +86,8 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <ul><li>電腦：移動滑鼠控制方向，也可以用方向鍵或 WASD。</li><li>手機：手指在畫面上滑動控制方向，左下角三顆按鈕是特技，按鈕大小可以在開始或暫停畫面調整。</li><li>貼著石頭飛過去叫「擦身」，越近分數越高。連續擦身，分數最多變 9 倍。</li><li>擦身、吃光點、乘上升氣流和穿過瀑布都會集能量。</li><li>撞到第一次會受傷，用螺旋鑽就能恢復。受傷時再撞一次就結束。</li></ul>
 <h2>三種空中特技</h2>
 <ul><li>桶滾（右鍵或 Q）：不花能量，翻滾時撞到石頭只會彈開，也躲得過所有狩獵者。</li><li>後空翻（滾輪或 E）：花 40 能量，前進速度變慢約 2.6 秒，擦身分數加倍。</li><li>螺旋鑽（左鍵或空白鍵）：花 80 能量，2.3 秒內撞碎所有障礙。</li><li>6 秒內接不同的特技，分數會越疊越高。</li></ul>
+<h2>三種身法</h2>
+<ul><li>收翼（按住右鍵、Q 或桶滾按鈕）：身體變窄、速度變快，擦身分數加倍，鑽過窄縫再加 150 分。代價是轉彎變鈍，並持續消耗能量。</li><li>俯衝拉升：快速往下衝再馬上拉起，會加速並得到能量和 120 分。</li><li>蹬壁：貼到左右山壁，再快速甩向另一邊，會彈開加速並得到 100 分。</li><li>往下飛會變快，往上飛會變慢。</li></ul>
 <h2>會遇到哪些障礙</h2>
 <p>一共 15 類：石柱、橫木、岩門、突出的岩壁、落石、石筍（冬天會變冰錐）、一線天、岩環、吊橋、竹林、斜倒的樹幹、長滿枝條的枯木、正在倒下的大樹、擺盪的吊木，還有混合出現的。每座山常見的不一樣。外形、大小、角度和位置都在遊戲中隨機產生。</p>
 <h2>每日挑戰</h2>
@@ -117,9 +120,9 @@ body{background:#e9efec;color:var(--ink);font:500 17px/1.6 "Noto Sans TC","PingF
 <footer class="foot"><a href="../change/">夜市找零王</a> <a href="../boom/">終極密碼鞭炮版</a> <a href="../mahjong/">聽牌練習</a> <a href="../../mystery/">誰拿走了大紅包</a> <a href="../">全部小遊戲</a> <a href="../../privacy/">隱私權政策</a></footer>
 <script src="../common.js"></script>
 <script src="../lib/three-0.160.1.min.js"></script>
-<script src="engine.js?v=5"></script>
-<script src="models.js?v=5"></script>
-<script src="world.js?v=5"></script>
-<script src="view.js?v=5"></script>
+<script src="engine.js?v=6"></script>
+<script src="models.js?v=6"></script>
+<script src="world.js?v=6"></script>
+<script src="view.js?v=6"></script>
 </body>
 </html>
