@@ -96,6 +96,16 @@ console.log('小遊戲測試全部通過；聽牌張數分布', JSON.stringify(d
   // 新手教學：依序做完四個動作才結束，過程不會受傷
   const t = F.teach(F.createFlight(0)), order = []; let done = false; for (let i = 0; i < 120 * 40 && !done; i++) { const k = F.LESSONS[t.lesson]; if (k === 'steer') t.tx = Math.sin(t.t * 3) * 6; else F.trick(t, k); for (const e of F.fly(t, 1 / 120)) { assert(!['hit', 'claw', 'over'].includes(e.e)); if (e.e === 'smash') order.push('smash'); } const r = F.learn(t, 1 / 120); if (r) order.push(k); done = r === 'done'; }
   assert.strictEqual(order.join(), 'steer,roll,flip,smash,smash,drill'); console.log('新手教學最快', t.t.toFixed(1), '秒');
+  { // 三種身法：做得到才給分，平飛不會誤觸發
+    const run = (f, sec = 3) => { const q = F.createFlight(0), out = []; q.nextD = q.nextZone = q.nextHawk = 1e9; for (let i = 0; i < 120 * sec; i++) { f(q, i / 120); for (const e of F.fly(q, 1 / 120)) out.push(e.e); } return { q, out }; };
+    assert.deepStrictEqual(run(() => {}).out.filter(e => /swoop|kick/.test(e)), []);
+    assert.deepStrictEqual(run((q, t) => { q.tx = Math.sin(t * 2) * 5; q.ty = 7 + Math.sin(t * 1.5) * 2; }, 8).out.filter(e => /swoop|kick/.test(e)), []);
+    assert.strictEqual(run((q, t) => { q.ty = t < .5 ? 12 : t < 1 ? 2 : 11; }).out.filter(e => e === 'swoop').length, 1);
+    assert.strictEqual(run((q, t) => { q.tx = t < 1 ? 8 : -2; }).out.filter(e => e === 'kick').length, 1);
+    const a = run(q => { q.hold = true; q.energy = Math.max(q.energy, 50); }).q, b = run(() => {}).q, c = run(q => { q.hold = true; }, 12).q; assert(F.bodyOf(a) < F.BODY - .2 && F.bodyOf(b) === F.BODY && a.speed > b.speed + 4); assert(c.fold < 1 && c.energy < 13, '能量用完要張開');
+    const gap = hold => { const q = F.createFlight(0); q.nextD = q.nextZone = q.nextHawk = 1e9; q.hold = hold; q.rows.push({ d: 40, scene: 0, shapes: [{ k: 'slit', x: 0, w: .5, tilt: 0 }], safe: { x: 0, y: 7 }, thick: 3, min: 99, id: 1 }); let e = []; for (let i = 0; i < 200; i++) e = e.concat(F.fly(q, 1 / 120)); return e; };
+    assert(gap(false).some(e => e.e === 'hit')); assert(gap(true).some(e => e.e === 'near' && e.slim) && !gap(true).some(e => e.e === 'hit'));
+  }
   const lazy = F.teach(F.createFlight(0)); for (let i = 0; i < 120 * 60; i++) { F.fly(lazy, 1 / 120); assert.strictEqual(F.learn(lazy, 1 / 120), ''); } assert(!lazy.over && !lazy.hurt);
   assert.deepStrictEqual(['2027-01-05', '2027-03-01', '2027-05-31', '2027-06-01', '2027-09-09', '2027-12-01'].map(F.seasonOf), [3, 0, 0, 1, 2, 3]); assert.strictEqual(F.taiwanDay(Date.UTC(2026, 11, 27, 16)), '2026-12-28');
 }

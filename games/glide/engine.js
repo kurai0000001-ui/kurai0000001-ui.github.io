@@ -13,7 +13,7 @@ const LEG = 800, SCENES = [
 ];
 const legAt = (s, d) => Math.max(0, Math.floor(d / LEG)), sceneAt = (s, d) => (legAt(s, d) + s.start) % SCENES.length;
 function createFlight(start = 0) {
-  return { start, leg: 0, t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 480, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, recent: [], over: false };
+  return { start, leg: 0, t: 0, dist: 0, speed: 40, x: 0, y: 7, vx: 0, vy: 0, tx: 0, ty: 7, energy: 50, dash: 0, roll: 0, rollCd: 0, rollDir: 1, focus: 0, tricks: [], trickT: 0, hawk: null, nextHawk: 480, dodged: 0, zones: [], nextZone: 420, grace: 0, hurt: false, streak: 0, streakT: 0, bonus: 0, near: 0, smash: 0, best: 0, top: 0, rows: [], fruit: [], nextD: 110, safe: { x: 0, y: 7 }, recent: [], fold: 0, hug: 0, kickCd: 0, swoopCd: 0, swoopT: 0, moves: 0, over: false };
 }
 const score = s => Math.floor(s.dist / 2) + s.bonus;
 // 點 (x, y) 離障礙表面多遠，負的代表在裡面。ahead 是障礙還有多遠，會動的障礙用它決定位置，到面前時剛好是 0
@@ -88,6 +88,17 @@ function trick(s, k) { // 成功回傳得分，失敗回傳 0
   if (!s.tricks.includes(k)) s.tricks.push(k);
   s.trickT = 6; const add = 40 * s.tricks.length ** 2; s.bonus += add; return add;
 }
+// 三種不用另外按鈕的身法。收翼：按住桶滾，身體變窄、變快，但轉彎變鈍、會耗能量；俯衝拉升：往下衝再拉起；蹬壁：貼著山壁再往反方向甩
+const SLIM = .24, bodyOf = s => BODY - SLIM * s.fold;
+function moves(s, dt, ev) {
+  const want = s.hold && s.roll <= 0 && s.dash <= 0 && s.energy > 0 && !(s.spent && s.energy < 12); s.spent = s.hold && !want && s.energy < 12; s.fold = clampTo(s.fold + (want ? 7 : -7) * dt, 0, 1); if (want) s.energy = Math.max(0, s.energy - 11 * dt);
+  s.kickCd -= dt; s.swoopCd -= dt; s.swoopT -= dt; s.hug -= dt; s.speed += clampTo(-s.vy, -14, 20) * .55 * dt; // 往下飛變快，往上飛變慢
+  if (s.vy < -9) { if (!s.diving) { s.diving = true; s.diveY = s.y; } s.low = s.y; } else if (s.diving && s.vy > -2) { s.diving = false; if (s.diveY - s.low > 3.6) s.swoopT = .55; }
+  if (s.swoopT > 0 && s.vy > 9 && s.swoopCd <= 0) { s.swoopT = 0; s.swoopCd = 2.2; gain(s, ev, 'swoop', 120, 10, 16); }
+  if (Math.abs(s.x) > HALF - 1) { s.hug = .3; s.hugSide = Math.sign(s.x); }
+  if (s.hug > 0 && s.kickCd <= 0 && -s.vx * s.hugSide > 13) { s.hug = 0; s.kickCd = 1.6; s.vx = clampTo(s.vx * 1.3, -34, 34); s.grace = Math.max(s.grace, .25); gain(s, ev, 'kick', 100, 10, 9); }
+}
+function gain(s, ev, e, add, energy, speed) { s.moves++; s.bonus += add; s.energy += energy; s.speed += speed; ev.push({ e, add }); }
 function fly(s, dt, rnd = Math.random, rnd2 = rnd) { // rnd 排障礙，rnd2 排氣流與瀑布；每日挑戰各給一串固定亂數
   const ev = []; s.t += dt;
   while (s.nextD < s.dist + SEE) spawn(s, rnd);
@@ -95,10 +106,10 @@ function fly(s, dt, rnd = Math.random, rnd2 = rnd) { // rnd 排障礙，rnd2 排
     const scene = sceneAt(s, s.nextZone), k = rnd2() < SCENES[scene].fall ? 'fall' : 'updraft'; s.zones.push({ k, scene, d: s.nextZone, len: k === 'fall' ? 2 : 34, x: k === 'fall' ? (rnd2() < .5 ? -1 : 1) * 4.8 : (rnd2() * 2 - 1) * 5, w: k === 'fall' ? 3.4 : 2.8 }); s.nextZone += 260 + rnd2() * 260;
   }
   s.roll -= dt; s.rollCd -= dt; s.trickT -= dt; s.focus -= dt; s.push = (s.push || 0) - dt;
-  const cruise = Math.min(92, 42 + s.t * .6), want = cruise + (s.dash > 0 ? 45 : 0);
+  const cruise = Math.min(92, 42 + s.t * .6), want = cruise + (s.dash > 0 ? 45 : 0) + s.fold * 9, grip = 210 - 80 * s.fold; moves(s, dt, ev);
   s.speed += (want - s.speed) * Math.min(1, dt * (s.dash > 0 ? 6 : 1.8)); s.top = Math.max(s.top, s.speed);
   s.tx = clampTo(s.tx, -HALF, HALF); s.ty = clampTo(s.ty, LOW, TOPY);
-  s.vx = clampTo(s.vx + ((s.tx - s.x) * 210 - s.vx * 27) * dt, -34, 34); s.vy = clampTo(s.vy + ((s.ty - s.y) * 210 - s.vy * 27) * dt, -30, 30);
+  s.vx = clampTo(s.vx + ((s.tx - s.x) * grip - s.vx * 27) * dt, -34, 34); s.vy = clampTo(s.vy + ((s.ty - s.y) * grip - s.vy * 27) * dt, -30, 30);
   s.x += s.vx * dt; s.y += s.vy * dt; s.dist += s.speed * dt * (s.focus > 0 ? .45 : 1);
   if (legAt(s, s.dist) !== s.leg) { s.leg = legAt(s, s.dist); s.bonus += 200; s.energy += 20; ev.push({ e: 'scene' }); } // 飛進下一座山
   const was = s.dash; s.dash -= dt; if (was > 0 && s.dash <= 0) { s.grace = .8; ev.push({ e: 'calm' }); }
@@ -112,20 +123,21 @@ function fly(s, dt, rnd = Math.random, rnd2 = rnd) { // rnd 排障礙，rnd2 排
   hawkFly(s, dt, ev); if (s.over) return ev;
   s.grace -= dt; s.streakT -= dt * (s.focus > 0 ? .4 : 1); if (s.streakT <= 0 && s.streak) s.streak = 0;
   s.skim = Math.abs(s.x) > HALF - .7 || s.y < LOW + .5; if (s.skim && s.dash <= 0) s.energy += 9 * dt;
+  const body = bodyOf(s);
   for (const w of s.rows) {
     const ahead = w.d - s.dist; if (ahead > 8) break; if (w.done) continue;
     if (Math.abs(ahead) <= w.thick) {
-      let g = 99; for (const o of w.shapes) { const a = ahead + (o.z || 0); if (Math.abs(a) <= THICK[o.k]) g = Math.min(g, gapTo(o, s.x, s.y, a)); } w.min = Math.min(w.min, g);
-      if (g < BODY && s.dash > 0) { w.done = w.smashed = true; s.smash++; s.bonus += 80; ev.push({ e: 'smash', row: w }); }
-      else if (g < BODY && s.roll > 0) { w.done = true; s.grace = .5; s.roll = Math.max(s.roll, .3); s.speed *= .8; s.bonus += 60; ev.push({ e: 'deflect', row: w }); }
-      else if (g < BODY && s.grace <= 0) {
+      let g = 99; for (const o of w.shapes) { const a = ahead + (o.z || 0); if (Math.abs(a) <= THICK[o.k]) g = Math.min(g, gapTo(o, s.x, s.y, a)); } w.min = Math.min(w.min, g); if (g < BODY && g >= body) w.slim = true;
+      if (g < body && s.dash > 0) { w.done = w.smashed = true; s.smash++; s.bonus += 80; ev.push({ e: 'smash', row: w }); }
+      else if (g < body && s.roll > 0) { w.done = true; s.grace = .5; s.roll = Math.max(s.roll, .3); s.speed *= .8; s.bonus += 60; ev.push({ e: 'deflect', row: w }); }
+      else if (g < body && s.grace <= 0) {
         w.done = true; ev.push({ e: 'hit', row: w }); wound(s, ev); if (s.over) return ev;
       }
     } else if (ahead < 0) {
       w.done = true;
-      if (w.min < NEAR && w.min >= BODY && s.dash <= 0) {
+      if (w.min < NEAR && w.min >= (w.slim ? BODY - SLIM : BODY) && s.dash <= 0) {
         const close = w.min < 1.3; s.streak = Math.min(9, s.streak + 1); s.streakT = 3.2; s.best = Math.max(s.best, s.streak); s.near++;
-        const flair = s.roll > 0 || s.focus > 0, add = (close ? 100 : 50) * s.streak * (flair ? 2 : 1); s.bonus += add; s.energy += close ? 34 : 22; ev.push({ e: 'near', close, add, flair });
+        const flair = s.roll > 0 || s.focus > 0 || s.fold > .5, slim = !!w.slim, add = (close ? 100 : 50) * s.streak * (flair ? 2 : 1) + (slim ? 150 : 0); s.bonus += add; s.energy += close ? 34 : 22; ev.push({ e: 'near', close, add, flair, slim });
       }
     }
   }
@@ -176,4 +188,4 @@ function learn(s, dt) { // 回傳 'next' 或 'done'
 const SEASONS = ['春', '夏', '秋', '冬'], taiwanDay = (now = Date.now()) => new Date(now + 288e5).toISOString().slice(0, 10), seasonOf = day => Math.floor((+day.slice(5, 7) + 9) % 12 / 3);
 // 飛鼠的解鎖條件：在圖鑑收集到幾種狩獵者
 const SQUIRRELS = [{ id: 'white', name: '白面鼯鼠', need: 0 }, { id: 'red', name: '大赤鼯鼠', need: 2 }, { id: 'small', name: '小鼯鼠', need: 4 }];
-if (typeof module !== 'undefined') module.exports = { createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, THICK, fellAt, swingAt, rockAt, deckAt, HUNTERS, SEASONS, SQUIRRELS, LESSONS, teach, learn, taiwanDay, seasonOf, sceneAt, gapTo, HALF, LOW, TOPY };
+if (typeof module !== 'undefined') module.exports = { bodyOf, BODY, createFlight, fly, trick, canTrick, COST, score, autopilot, LEG, SCENES, THICK, fellAt, swingAt, rockAt, deckAt, HUNTERS, SEASONS, SQUIRRELS, LESSONS, teach, learn, taiwanDay, seasonOf, sceneAt, gapTo, HALF, LOW, TOPY };
